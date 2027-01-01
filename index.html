@@ -20,6 +20,8 @@
       --vip-bg: #1f2421;
       --vip-text: #e8cf9b;
       --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
       --ok: #15803d;
     }
 
@@ -56,16 +58,8 @@
       font-weight: 700;
       margin-bottom: 8px;
     }
-    .setup-card h1 {
-      font-size: 32px;
-      line-height: 1.15;
-      margin-bottom: 8px;
-    }
-    .setup-card p.sub {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 24px;
-    }
+    .setup-card h1 { font-size: 32px; line-height: 1.15; margin-bottom: 8px; }
+    .setup-card p.sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
     .field { margin-bottom: 16px; }
     .field label {
       display: block;
@@ -85,7 +79,6 @@
       font-size: 15px;
       color: var(--ink);
       outline: none;
-      transition: border-color 0.2s;
     }
     .field input:focus { border-color: var(--gold); background: #fff; }
 
@@ -99,12 +92,8 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
     }
-    .btn-primary:hover { opacity: 0.92; }
-    .btn-primary:active { transform: scale(0.99); }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-
     .btn-ghost {
       background: transparent;
       border: 1px solid var(--border);
@@ -115,18 +104,26 @@
       font-weight: 600;
       cursor: pointer;
     }
-
     .msg-error {
       margin-top: 12px;
       font-size: 13px;
       color: var(--danger);
-      background: #fef2f2;
-      border: 1px solid #fecaca;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
       padding: 10px 12px;
       border-radius: 10px;
     }
+    .msg-info {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
 
-    /* ===== LAYAR 2: MODE PENGUNJUNG (BERSIH) ===== */
+    /* ===== LAYAR 2: MODE PENGUNJUNG ===== */
     .kiosk-wrap {
       width: 100%;
       max-width: 680px;
@@ -139,7 +136,6 @@
       position: relative;
       padding: 40px 16px 24px;
     }
-
     .corner-lock {
       position: fixed;
       top: 16px;
@@ -148,15 +144,13 @@
       height: 40px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.85);
       color: var(--muted);
       cursor: pointer;
       display: grid;
       place-items: center;
       font-size: 16px;
-      backdrop-filter: blur(6px);
     }
-
     .wedding-eyebrow {
       font-size: 12px;
       letter-spacing: 0.28em;
@@ -179,7 +173,6 @@
       margin: 0 auto 28px;
       opacity: 0.6;
     }
-
     .panel {
       width: 100%;
       background: var(--surface);
@@ -188,7 +181,10 @@
       padding: 32px 24px;
       box-shadow: 0 24px 60px rgba(31, 36, 33, 0.05);
     }
-
+    .panel.warning-panel {
+      border: 2px solid var(--danger);
+      background: #fffafa;
+    }
     .welcome-label {
       font-size: 13px;
       letter-spacing: 0.24em;
@@ -197,8 +193,38 @@
       font-weight: 700;
       margin-bottom: 10px;
     }
+    .warn-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 2px solid var(--danger-border);
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      font-weight: 700;
+      margin: 0 auto 14px;
+    }
+    .warn-label {
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--danger);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .dup-info-box {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #7f1d1d;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 16px 0 22px;
+    }
 
-    /* Kamera Standby */
     #reader {
       width: 100%;
       max-width: 320px;
@@ -208,10 +234,7 @@
       border: 1px solid var(--border);
       background: #111;
     }
-    .scan-hint {
-      font-size: 14px;
-      color: var(--muted);
-    }
+    .scan-hint { font-size: 14px; color: var(--muted); }
     .subtle-link {
       margin-top: 16px;
       display: inline-block;
@@ -223,7 +246,6 @@
       cursor: pointer;
     }
 
-    /* Kartu Tamu Terdeteksi */
     .guest-name {
       font-size: clamp(30px, 6vw, 46px);
       font-weight: 700;
@@ -232,11 +254,9 @@
       margin-bottom: 14px;
       word-break: break-word;
     }
-
     .seat-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
       padding: 8px 20px;
       border-radius: 999px;
       font-size: 13px;
@@ -246,12 +266,22 @@
       background: var(--gold-soft);
       color: var(--gold);
       border: 1px solid rgba(176, 138, 79, 0.35);
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
     .seat-badge.vip {
       background: var(--vip-bg);
       color: var(--vip-text);
       border-color: var(--gold);
+    }
+    .override-note {
+      font-size: 12px;
+      font-weight: 600;
+      color: #9a3412;
+      background: #ffedd5;
+      border: 1px solid #fed7aa;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 18px;
     }
 
     .pax-grid {
@@ -274,12 +304,7 @@
       font-weight: 600;
       margin-bottom: 10px;
     }
-    .stepper {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-    }
+    .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; }
     .step-btn {
       width: 40px;
       height: 40px;
@@ -291,27 +316,11 @@
       color: var(--ink);
       cursor: pointer;
     }
-    .step-btn:active { background: var(--gold-soft); }
-    .step-val {
-      font-size: 24px;
-      font-weight: 700;
-      min-width: 28px;
-    }
-
-    .total-pax-pill {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 22px;
-    }
+    .step-val { font-size: 24px; font-weight: 700; min-width: 28px; }
+    .total-pax-pill { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
     .total-pax-pill strong { color: var(--ink); }
+    .action-stack { display: flex; flex-direction: column; gap: 10px; }
 
-    .action-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    /* Status Sukses */
     .success-check {
       width: 68px;
       height: 68px;
@@ -325,7 +334,6 @@
       border: 1px solid #bbf7d0;
     }
 
-    /* Modal Sederhana (Input Manual / Keluar Sesi) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -349,7 +357,7 @@
 </head>
 <body>
 
-  <!-- ================= LAYAR 1: SETUP PENGANTIN & KODE ================= -->
+  <!-- LAYAR 1: SETUP -->
   <main id="setupScreen" class="setup-card">
     <div class="brand-tag">Qrious.id</div>
     <h1 class="serif">Pengaturan Acara</h1>
@@ -378,7 +386,7 @@
     </form>
   </main>
 
-  <!-- ================= LAYAR 2: ANTARMUKA PENGUNJUNG BERSIH ================= -->
+  <!-- LAYAR 2: MODE PENGUNJUNG -->
   <main id="guestScreen" class="kiosk-wrap hidden">
     <button class="corner-lock" title="Pengaturan / Keluar Sesi" onclick="openExitModal()">🔒</button>
 
@@ -391,15 +399,29 @@
       <div class="welcome-label">Selamat Datang</div>
       <div id="reader"></div>
       <p class="scan-hint">Silakan arahkan QR Code undangan Anda ke kamera</p>
+      <div id="scanStatus" class="msg-info hidden">Memeriksa status QR...</div>
       <div id="scanError" class="msg-error hidden"></div>
       <button type="button" class="subtle-link" onclick="openManualModal()">Input kode manual</button>
     </section>
 
-    <!-- STATE B: DETAIL TAMU & JUMLAH PAX -->
+    <!-- STATE B: PERINGATAN QR SUDAH PERNAH DI-SCAN -->
+    <section id="stateDuplicate" class="panel warning-panel hidden">
+      <div class="warn-icon">!</div>
+      <div class="warn-label">QR Sudah Pernah Digunakan</div>
+      <h2 id="dupGuestName" class="guest-name serif">-</h2>
+      <div id="dupDetails" class="dup-info-box">-</div>
+      <div class="action-stack">
+        <button type="button" class="btn-primary" onclick="resetToStandby()">Kembali Scan Tamu Lain</button>
+      </div>
+      <button type="button" class="subtle-link" onclick="openOverrideModal()">Izinkan masuk tambahan (khusus petugas)</button>
+    </section>
+
+    <!-- STATE C: DETAIL TAMU & PAX -->
     <section id="stateGuest" class="panel hidden">
       <div class="welcome-label">Selamat Datang</div>
       <h2 id="displayGuestName" class="guest-name serif">-</h2>
       <div id="displaySeatType" class="seat-badge">Kursi Reguler</div>
+      <div id="overrideBanner" class="override-note hidden">Mode masuk tambahan aktif (disetujui dengan PIN petugas).</div>
 
       <div class="pax-grid">
         <div class="pax-box">
@@ -421,17 +443,15 @@
       </div>
 
       <div class="total-pax-pill">Total Kehadiran: <strong id="totalPaxVal">1 Pax</strong></div>
-
       <div id="checkinError" class="msg-error hidden" style="margin-bottom:14px"></div>
 
       <div class="action-stack">
-        <button id="confirmBtn" type="button" class="btn-primary" onclick="submitCheckin(false)">Konfirmasi & Simpan</button>
-        <button id="forceBtn" type="button" class="btn-primary hidden" style="background:#b45309" onclick="submitCheckin(true)">Tetap Catat Kedatangan Tambahan</button>
+        <button id="confirmBtn" type="button" class="btn-primary" onclick="submitCheckin()">Konfirmasi & Simpan</button>
         <button type="button" class="btn-ghost" onclick="resetToStandby()">Batal / Scan Tamu Lain</button>
       </div>
     </section>
 
-    <!-- STATE C: KONFIRMASI SUKSES -->
+    <!-- STATE D: SUKSES -->
     <section id="stateSuccess" class="panel hidden">
       <div class="success-check">✓</div>
       <div class="welcome-label">Selamat Datang</div>
@@ -455,11 +475,28 @@
     </div>
   </div>
 
-  <!-- MODAL KELUAR SESI (PIN) -->
+  <!-- MODAL IZIN MASUK TAMBAHAN (PIN PETUGAS) -->
+  <div id="overrideModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Izin Masuk Tambahan</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Masukkan PIN acara jika tamu/keluarga menyusul dengan QR yang sama.</p>
+      <div class="field">
+        <label for="overridePinInput">PIN Acara</label>
+        <input id="overridePinInput" type="password" inputmode="numeric" placeholder="PIN" />
+      </div>
+      <div id="overrideError" class="msg-error hidden"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" style="flex:1" onclick="closeOverrideModal()">Batal</button>
+        <button class="btn-primary" style="flex:1" onclick="confirmOverridePin()">Izinkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KELUAR SESI -->
   <div id="exitModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3>Keluar dari Mode Pengunjung</h3>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Masukkan PIN acara untuk mengganti pengantin atau menutup sesi di perangkat ini.</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Masukkan PIN acara untuk mengganti pengantin atau menutup sesi.</p>
       <div class="field">
         <label for="exitPinInput">PIN Acara</label>
         <input id="exitPinInput" type="password" inputmode="numeric" placeholder="PIN" />
@@ -479,47 +516,35 @@
   const SESSION_KEY = "qrious_active_session_v1";
   let session = null;
   let currentGuest = null;
+  let isForceOverride = false;
   let pax = { adults: 1, children: 0 };
   let html5Qr = null;
   let isScanningPaused = false;
   let barcodeBuffer = "";
   let barcodeTimer = null;
 
-  // --- Decoder resmi Qrious.id: Qrious,id/[KodeAcara]-[Base36 blok 4 char] ---
   function decodeQriousCode(raw) {
     const text = (raw || "").trim();
     const prefixMatch = text.match(/^Qrious,id\//i);
-    if (!prefixMatch) {
-      throw new Error("Format QR tidak dikenali sebagai undangan Qrious.id.");
-    }
+    if (!prefixMatch) throw new Error("Format QR tidak dikenali sebagai undangan Qrious.id.");
 
     const body = text.slice(prefixMatch[0].length);
     const dashIdx = body.lastIndexOf("-");
-    if (dashIdx <= 0 || dashIdx === body.length - 1) {
-      throw new Error("Format Kode Acara dan Kode Encoding tidak lengkap.");
-    }
+    if (dashIdx <= 0 || dashIdx === body.length - 1) throw new Error("Format Kode Acara dan Kode Encoding tidak lengkap.");
 
     const eventCode = body.slice(0, dashIdx).trim();
     const encoded = body.slice(dashIdx + 1).trim().toUpperCase();
-
-    if (!/^[0-9A-Z]+$/.test(encoded) || encoded.length % 4 !== 0) {
-      throw new Error("Kode encoding tidak valid.");
-    }
+    if (!/^[0-9A-Z]+$/.test(encoded) || encoded.length % 4 !== 0) throw new Error("Kode encoding tidak valid.");
 
     let payload = "";
     for (let i = 0; i < encoded.length; i += 4) {
-      const block = encoded.slice(i, i + 4);
-      const cp = parseInt(block, 36);
-      if (Number.isNaN(cp) || cp < 0 || cp > 0x10FFFF) {
-        throw new Error("Karakter Base36 rusak.");
-      }
+      const cp = parseInt(encoded.slice(i, i + 4), 36);
+      if (Number.isNaN(cp) || cp < 0 || cp > 0x10FFFF) throw new Error("Karakter Base36 rusak.");
       payload += String.fromCodePoint(cp);
     }
 
     const pipeIdx = payload.indexOf("|");
-    if (pipeIdx === -1) {
-      throw new Error("Struktur jenis tamu dan nama tidak valid.");
-    }
+    if (pipeIdx === -1) throw new Error("Struktur jenis tamu dan nama tidak valid.");
 
     const guestType = payload.slice(0, pipeIdx).trim();
     const guestName = payload.slice(pipeIdx + 1).trim();
@@ -528,7 +553,6 @@
     return { raw: text, eventCode, guestType, guestName };
   }
 
-  // --- Panggilan API ke Google Apps Script (text/plain menghindari preflight CORS) ---
   async function callApi(payload) {
     const res = await fetch(APPS_SCRIPT_URL, {
       method: "POST",
@@ -538,7 +562,6 @@
     return await res.json();
   }
 
-  // --- Layar 1: Submit Setup ---
   document.getElementById("setupForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = document.getElementById("setupSubmitBtn");
@@ -555,9 +578,7 @@
 
     try {
       const result = await callApi({ action: "verify", eventCode, pin });
-      if (!result.ok) {
-        throw new Error(result.message || "Verifikasi gagal.");
-      }
+      if (!result.ok) throw new Error(result.message || "Verifikasi gagal.");
 
       session = {
         brideName: brideName || result.defaultBrideName || eventCode,
@@ -576,7 +597,6 @@
     }
   });
 
-  // --- Masuk ke Layar 2 (Kiosk Bersih) ---
   function enterGuestScreen() {
     document.getElementById("setupScreen").classList.add("hidden");
     document.getElementById("guestScreen").classList.remove("hidden");
@@ -585,7 +605,6 @@
     startCamera();
   }
 
-  // --- Mulai / Kelola Kamera ---
   async function startCamera() {
     if (html5Qr) return;
     try {
@@ -594,36 +613,26 @@
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 220, height: 220 } },
         (decodedText) => {
-          if (!isScanningPaused) {
-            handleQrScanned(decodedText);
-          }
+          if (!isScanningPaused) handleQrScanned(decodedText);
         }
       );
-    } catch (err) {
+    } catch (_) {
       const scanErr = document.getElementById("scanError");
-      scanErr.textContent = "Kamera tidak tersedia / belum diizinkan. Gunakan scanner USB atau tombol input manual.";
+      scanErr.textContent = "Kamera tidak tersedia / belum diizinkan. Gunakan scanner USB atau input manual.";
       scanErr.classList.remove("hidden");
     }
   }
 
   async function stopCamera() {
     if (!html5Qr) return;
-    try {
-      await html5Qr.stop();
-      await html5Qr.clear();
-    } catch (_) {}
+    try { await html5Qr.stop(); await html5Qr.clear(); } catch (_) {}
     html5Qr = null;
   }
 
-  // --- Dukungan USB / Bluetooth QR Scanner (Mode Keyboard) ---
   document.addEventListener("keydown", (e) => {
-    if (!session || isScanningPaused) return;
-    if (e.target.tagName === "INPUT") return;
-
+    if (!session || isScanningPaused || e.target.tagName === "INPUT") return;
     if (e.key === "Enter") {
-      if (barcodeBuffer.length > 10) {
-        handleQrScanned(barcodeBuffer);
-      }
+      if (barcodeBuffer.length > 10) handleQrScanned(barcodeBuffer);
       barcodeBuffer = "";
       return;
     }
@@ -634,38 +643,88 @@
     }
   });
 
-  // --- Proses Hasil Scan ---
-  function handleQrScanned(rawText) {
+  // --- CEK DUPLIKAT LANGSUNG SAAT QR TERBACA ---
+  async function handleQrScanned(rawText) {
     const scanErr = document.getElementById("scanError");
+    const scanStatus = document.getElementById("scanStatus");
     scanErr.classList.add("hidden");
 
+    let decoded;
     try {
-      const decoded = decodeQriousCode(rawText);
+      decoded = decodeQriousCode(rawText);
       if (decoded.eventCode !== session.eventCode) {
         throw new Error(`QR ini milik acara "${decoded.eventCode}", bukan acara ini.`);
       }
-
-      isScanningPaused = true;
-      currentGuest = decoded;
-      pax = { adults: 1, children: 0 };
-
-      document.getElementById("displayGuestName").textContent = decoded.guestName;
-      const badge = document.getElementById("displaySeatType");
-      badge.textContent = "Kursi " + decoded.guestType;
-      badge.className = /vip/i.test(decoded.guestType) ? "seat-badge vip" : "seat-badge";
-
-      updatePaxUI();
-      document.getElementById("checkinError").classList.add("hidden");
-      document.getElementById("forceBtn").classList.add("hidden");
-      document.getElementById("confirmBtn").classList.remove("hidden");
-
-      document.getElementById("stateStandby").classList.add("hidden");
-      document.getElementById("stateSuccess").classList.add("hidden");
-      document.getElementById("stateGuest").classList.remove("hidden");
     } catch (err) {
       scanErr.textContent = err.message;
       scanErr.classList.remove("hidden");
+      return;
     }
+
+    isScanningPaused = true;
+    currentGuest = decoded;
+    isForceOverride = false;
+    scanStatus.classList.remove("hidden");
+
+    try {
+      const checkRes = await callApi({
+        action: "check",
+        eventCode: session.eventCode,
+        pin: session.pin,
+        rawCode: decoded.raw
+      });
+
+      scanStatus.classList.add("hidden");
+
+      if (!checkRes.ok) {
+        throw new Error(checkRes.message || "Gagal memeriksa status QR.");
+      }
+
+      if (checkRes.alreadyCheckedIn) {
+        showDuplicateScreen(decoded, checkRes.previous, checkRes.count);
+        return;
+      }
+
+      openGuestPaxScreen(decoded, false);
+    } catch (err) {
+      scanStatus.classList.add("hidden");
+      scanErr.textContent = "Koneksi bermasalah saat cek QR. Coba scan ulang.";
+      scanErr.classList.remove("hidden");
+      isScanningPaused = false;
+      currentGuest = null;
+    }
+  }
+
+  function showDuplicateScreen(decoded, prev, count) {
+    document.getElementById("dupGuestName").textContent = decoded.guestName;
+    const detailText = prev
+      ? `QR ini sudah tercatat masuk (${count}x), terakhir pada pukul <strong>${prev.time}</strong> (${prev.totalPax} Pax) melalui <strong>${prev.device}</strong>.`
+      : "QR ini sudah pernah tercatat masuk sebelumnya.";
+    document.getElementById("dupDetails").innerHTML = detailText;
+
+    document.getElementById("stateStandby").classList.add("hidden");
+    document.getElementById("stateGuest").classList.add("hidden");
+    document.getElementById("stateSuccess").classList.add("hidden");
+    document.getElementById("stateDuplicate").classList.remove("hidden");
+  }
+
+  function openGuestPaxScreen(decoded, overrideMode) {
+    isForceOverride = overrideMode;
+    pax = { adults: 1, children: 0 };
+
+    document.getElementById("displayGuestName").textContent = decoded.guestName;
+    const badge = document.getElementById("displaySeatType");
+    badge.textContent = "Kursi " + decoded.guestType;
+    badge.className = /vip/i.test(decoded.guestType) ? "seat-badge vip" : "seat-badge";
+
+    document.getElementById("overrideBanner").classList.toggle("hidden", !overrideMode);
+    document.getElementById("checkinError").classList.add("hidden");
+    updatePaxUI();
+
+    document.getElementById("stateStandby").classList.add("hidden");
+    document.getElementById("stateDuplicate").classList.add("hidden");
+    document.getElementById("stateSuccess").classList.add("hidden");
+    document.getElementById("stateGuest").classList.remove("hidden");
   }
 
   function changePax(type, delta) {
@@ -680,16 +739,13 @@
     document.getElementById("totalPaxVal").textContent = `${pax.adults + pax.children} Pax`;
   }
 
-  // --- Simpan ke Google Sheets ---
-  async function submitCheckin(forceSave) {
+  async function submitCheckin() {
     if (!session || !currentGuest) return;
     const confirmBtn = document.getElementById("confirmBtn");
-    const forceBtn = document.getElementById("forceBtn");
     const errBox = document.getElementById("checkinError");
 
     errBox.classList.add("hidden");
     confirmBtn.disabled = true;
-    forceBtn.disabled = true;
     confirmBtn.textContent = "Menyimpan...";
 
     try {
@@ -703,20 +759,20 @@
         adults: pax.adults,
         children: pax.children,
         rawCode: currentGuest.raw,
-        forceSave
+        forceSave: isForceOverride
       });
 
       if (!res.ok) {
+        // Jika bentrok karena 2 meja scan di detik yang persis sama
+        if (res.duplicate) {
+          showDuplicateScreen(currentGuest, res.previous, res.count || 1);
+          return;
+        }
         errBox.textContent = res.message || "Gagal menyimpan kehadiran.";
         errBox.classList.remove("hidden");
-        if (res.duplicate) {
-          confirmBtn.classList.add("hidden");
-          forceBtn.classList.remove("hidden");
-        }
         return;
       }
 
-      // Tampilkan layar sukses sebentar lalu otomatis kembali siap scan
       document.getElementById("successGuestName").textContent = currentGuest.guestName;
       document.getElementById("successMeta").textContent =
         `Kursi ${currentGuest.guestType} • ${pax.adults + pax.children} Pax (${pax.adults} Dewasa, ${pax.children} Anak)`;
@@ -724,27 +780,29 @@
       document.getElementById("stateGuest").classList.add("hidden");
       document.getElementById("stateSuccess").classList.remove("hidden");
 
-      setTimeout(() => resetToStandby(), 2600);
-    } catch (err) {
+      setTimeout(() => resetToStandby(), 2500);
+    } catch (_) {
       errBox.textContent = "Koneksi terganggu. Silakan tekan simpan sekali lagi.";
       errBox.classList.remove("hidden");
     } finally {
       confirmBtn.disabled = false;
-      forceBtn.disabled = false;
       confirmBtn.textContent = "Konfirmasi & Simpan";
     }
   }
 
   function resetToStandby() {
     currentGuest = null;
+    isForceOverride = false;
     isScanningPaused = false;
     document.getElementById("stateGuest").classList.add("hidden");
     document.getElementById("stateSuccess").classList.add("hidden");
-    document.getElementById("stateStandby").classList.remove("hidden");
+    document.getElementById("stateDuplicate").classList.add("hidden");
+    document.getElementById("scanStatus").classList.add("hidden");
     document.getElementById("scanError").classList.add("hidden");
+    document.getElementById("stateStandby").classList.remove("hidden");
   }
 
-  // --- Modal Input Manual ---
+  // Modal Input Manual
   function openManualModal() {
     isScanningPaused = true;
     document.getElementById("manualInput").value = "";
@@ -760,7 +818,28 @@
     if (val) handleQrScanned(val);
   }
 
-  // --- Modal Keluar Sesi ---
+  // Modal Izin Masuk Tambahan (PIN Petugas)
+  function openOverrideModal() {
+    document.getElementById("overridePinInput").value = "";
+    document.getElementById("overrideError").classList.add("hidden");
+    document.getElementById("overrideModal").classList.remove("hidden");
+  }
+  function closeOverrideModal() {
+    document.getElementById("overrideModal").classList.add("hidden");
+  }
+  function confirmOverridePin() {
+    const enteredPin = document.getElementById("overridePinInput").value.trim();
+    if (enteredPin !== session.pin) {
+      const box = document.getElementById("overrideError");
+      box.textContent = "PIN salah.";
+      box.classList.remove("hidden");
+      return;
+    }
+    closeOverrideModal();
+    if (currentGuest) openGuestPaxScreen(currentGuest, true);
+  }
+
+  // Modal Keluar Sesi
   function openExitModal() {
     document.getElementById("exitPinInput").value = "";
     document.getElementById("exitError").classList.add("hidden");
@@ -785,15 +864,12 @@
     document.getElementById("setupScreen").classList.remove("hidden");
   }
 
-  // --- Pulihkan sesi jika browser tidak sengaja ter-refresh di venue ---
   (function init() {
     const saved = localStorage.getItem(SESSION_KEY);
     if (saved) {
       try {
         session = JSON.parse(saved);
-        if (session && session.eventCode && session.pin) {
-          enterGuestScreen();
-        }
+        if (session && session.eventCode && session.pin) enterGuestScreen();
       } catch (_) {
         localStorage.removeItem(SESSION_KEY);
       }
