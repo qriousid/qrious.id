@@ -17,6 +17,8 @@
       --brand: #317A8B;
       --brand-dark: #25606e;
       --brand-soft: #eaf4f6;
+      --gold: #a67c32;
+      --gold-light: #c8a253;
       --crimson: #902124;
       --crimson-soft: #fdf2f2;
       --crimson-border: #f5c6c7;
@@ -39,10 +41,59 @@
       align-items: center;
       justify-content: space-between;
       padding: 20px 16px 18px;
+      position: relative;
     }
 
     .serif { font-family: "Cormorant Garamond", Georgia, serif; }
     .hidden { display: none !important; }
+
+    /* BACKGROUND BERGAMBAR KHUSUS LAYAR SCAN QR */
+    .kiosk-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+    .kiosk-bg-layer.loaded { opacity: 1; }
+    .kiosk-bg-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(248, 247, 244, 0.78) 0%,
+        rgba(248, 247, 244, 0.62) 48%,
+        rgba(248, 247, 244, 0.82) 100%
+      );
+    }
+
+    body.has-kiosk-bg .panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    body.has-kiosk-bg .panel.warning-panel {
+      background: rgba(255, 250, 250, 0.95);
+    }
+    body.has-kiosk-bg .event-title {
+      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.85);
+    }
+    body.has-kiosk-bg .event-eyebrow {
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
+    }
+    body.has-kiosk-bg .brand-footer {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(227, 230, 228, 0.85);
+    }
 
     /* LOGO */
     .logo-mark-box { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
@@ -251,8 +302,27 @@
       font-size: 16px;
       z-index: 20;
     }
-    .event-title { font-size: clamp(34px, 7vw, 54px); font-weight: 600; line-height: 1.12; color: var(--ink); margin-bottom: 18px; }
-    .divider { width: 64px; height: 2px; background: linear-gradient(90deg, transparent, var(--brand), transparent); margin: 0 auto 24px; }
+    .event-eyebrow {
+      font-size: 12.5px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .event-title {
+      font-size: clamp(34px, 7vw, 54px);
+      font-weight: 600;
+      line-height: 1.12;
+      color: #141a1c;
+      margin-bottom: 18px;
+    }
+    .divider {
+      width: 68px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+      margin: 0 auto 24px;
+    }
 
     .panel {
       width: 100%;
@@ -260,7 +330,7 @@
       border: 1px solid var(--border);
       border-radius: 26px;
       padding: 30px 24px;
-      box-shadow: 0 24px 60px rgba(27, 36, 39, 0.06);
+      box-shadow: 0 24px 60px rgba(27, 36, 39, 0.08);
     }
     .panel.warning-panel { border: 2px solid var(--crimson); background: #fffafa; }
     .welcome-label { font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brand); font-weight: 700; margin-bottom: 10px; }
@@ -353,7 +423,7 @@
     }
 
     /* FOOTER */
-    .brand-footer { margin-top: 24px; padding-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: 0.88; }
+    .brand-footer { margin-top: 24px; padding-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: 0.92; }
     .brand-footer .powered { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
 
     /* MODALS */
@@ -431,6 +501,9 @@
 </head>
 <body>
 
+  <!-- LAYER BACKGROUND BERGAMBAR (HANYA AKTIF DI LAYAR SCAN QR) -->
+  <div id="kioskBgLayer" class="kiosk-bg-layer hidden" aria-hidden="true"></div>
+
   <!-- LAYAR 1: WELCOME & SETUP RINGKAS -->
   <main id="setupScreen" class="setup-shell">
     <div class="setup-card">
@@ -497,6 +570,7 @@
   <main id="guestScreen" class="kiosk-wrap hidden">
     <button class="corner-lock" title="Pengaturan / Keluar Sesi" onclick="openExitModal()">🔒</button>
 
+    <div id="displayEyebrow" class="event-eyebrow hidden"></div>
     <h1 id="displayEventTitle" class="event-title serif">-</h1>
     <div class="divider"></div>
 
@@ -509,7 +583,7 @@
       <div id="scanError" class="msg-error hidden"></div>
 
       <div class="alt-actions">
-        <button type="button" class="btn-outline-brand" onclick="openSearchModal()">Cari Nama Tamu (Lupa QR)</button>
+        <button type="button" class="btn-outline-brand" onclick="openSearchModal()">Cari Nama Tamu</button>
         <button type="button" class="btn-outline-muted" onclick="openOnsiteModal()">Input Tamu On-Site</button>
       </div>
       <button type="button" class="subtle-link" onclick="openManualModal()">Input kode manual</button>
@@ -603,11 +677,11 @@
     </div>
   </footer>
 
-  <!-- MODAL CARI NAMA TAMU (LUPA QR) -->
+  <!-- MODAL CARI NAMA TAMU -->
   <div id="searchModal" class="modal-backdrop hidden">
     <div class="modal-box wide">
       <h3>Cari Nama Tamu</h3>
-      <p class="modal-sub">Untuk tamu yang terdaftar tetapi lupa membawa QR Code undangan.</p>
+      <p class="modal-sub">Cari tamu yang terdaftar pada daftar undangan resmi acara ini.</p>
       <form id="searchForm">
         <div class="search-row">
           <input id="searchQueryInput" type="text" placeholder="Ketik minimal 2 huruf nama tamu..." autocomplete="off" />
@@ -744,7 +818,7 @@
   // === GANTI DENGAN URL WEB APP APPS SCRIPT ANDA ===
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxWjrGm1YMPhnTFDhKfXpEU5kPJ8Xn0rGEqG3_qMS6PkXU14LgbGbDam4nMQzyFbqBr/exec";
 
-  const SESSION_KEY = "qrious_active_session_v3";
+  const SESSION_KEY = "qrious_active_session_v4";
 
   let session = null;
   let currentGuest = null;
@@ -757,6 +831,7 @@
   let barcodeBuffer = "";
   let barcodeTimer = null;
   let successTimer = null;
+  let bgLoadToken = 0;
 
   function handleLogoError(img) {
     if (!img.dataset.triedUpper) {
@@ -766,6 +841,64 @@
     }
     img.style.display = "none";
     if (img.nextElementSibling) img.nextElementSibling.style.display = "block";
+  }
+
+  function normalizeAssetPath(path) {
+    const p = String(path || "").trim();
+    if (!p) return "";
+    if (/^(https?:\/\/|\/|\.\/)/i.test(p)) return p;
+    return "./" + p;
+  }
+
+  // Muat gambar background dari GitHub (prioritas kolom F CONFIG_ACARA -> bg-kiosk.jpg/png/webp)
+  function applyKioskBackground(customBg) {
+    const layer = document.getElementById("kioskBgLayer");
+    const token = ++bgLoadToken;
+    const candidates = [];
+
+    const customPath = normalizeAssetPath(customBg);
+    if (customPath) candidates.push(customPath);
+
+    candidates.push(
+      "./bg-kiosk.jpg",
+      "./bg-kiosk.png",
+      "./bg-kiosk.JPG",
+      "./bg-kiosk.PNG",
+      "./bg-kiosk.webp"
+    );
+
+    layer.classList.remove("hidden");
+
+    function tryNext(idx) {
+      if (token !== bgLoadToken) return;
+      if (idx >= candidates.length) {
+        layer.style.backgroundImage = "";
+        layer.classList.remove("loaded");
+        document.body.classList.remove("has-kiosk-bg");
+        return;
+      }
+      const url = candidates[idx];
+      const probe = new Image();
+      probe.onload = () => {
+        if (token !== bgLoadToken) return;
+        layer.style.backgroundImage = `url("${url.replace(/"/g, '\\"')}")`;
+        layer.classList.add("loaded");
+        document.body.classList.add("has-kiosk-bg");
+      };
+      probe.onerror = () => tryNext(idx + 1);
+      probe.src = url;
+    }
+
+    tryNext(0);
+  }
+
+  function clearKioskBackground() {
+    bgLoadToken++;
+    const layer = document.getElementById("kioskBgLayer");
+    layer.classList.remove("loaded");
+    layer.classList.add("hidden");
+    layer.style.backgroundImage = "";
+    document.body.classList.remove("has-kiosk-bg");
   }
 
   function escapeHtml(str) {
@@ -816,6 +949,44 @@
     return await res.json();
   }
 
+  function renderEventHeader() {
+    const eyebrowEl = document.getElementById("displayEyebrow");
+    const eyebrowText = String(session.eventEyebrow || "").trim();
+    if (eyebrowText) {
+      eyebrowEl.textContent = eyebrowText;
+      eyebrowEl.classList.remove("hidden");
+    } else {
+      eyebrowEl.classList.add("hidden");
+    }
+    document.getElementById("displayEventTitle").textContent = session.eventName || session.eventCode;
+  }
+
+  // Sinkronisasi diam-diam saat halaman di-refresh agar perubahan di CONFIG_ACARA langsung tampil
+  async function syncEventConfigFromSheet() {
+    if (!session) return;
+    try {
+      const result = await callApi({
+        action: "verify",
+        eventCode: session.eventCode,
+        pin: session.pin
+      });
+      if (!result.ok || !session) return;
+
+      const newTitle = result.eventTitle || result.defaultBrideName || result.eventCode;
+      const newEyebrow = result.eventEyebrow || "";
+      const newBg = result.eventBg || "";
+      const bgChanged = newBg !== (session.eventBg || "");
+
+      session.eventName = newTitle;
+      session.eventEyebrow = newEyebrow;
+      session.eventBg = newBg;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
+      renderEventHeader();
+      if (bgChanged) applyKioskBackground(session.eventBg);
+    } catch (_) {}
+  }
+
   document.getElementById("setupForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = document.getElementById("setupSubmitBtn");
@@ -835,7 +1006,9 @@
       if (!result.ok) throw new Error(result.message || "Verifikasi gagal.");
 
       session = {
-        eventName: result.defaultBrideName || result.eventCode,
+        eventName: result.eventTitle || result.defaultBrideName || result.eventCode,
+        eventEyebrow: result.eventEyebrow || "",
+        eventBg: result.eventBg || "",
         eventCode: result.eventCode,
         pin,
         deviceLabel,
@@ -856,7 +1029,8 @@
     document.getElementById("setupScreen").classList.add("hidden");
     document.getElementById("guestScreen").classList.remove("hidden");
 
-    document.getElementById("displayEventTitle").textContent = session.eventName || session.eventCode;
+    renderEventHeader();
+    applyKioskBackground(session.eventBg);
 
     const paxGrid = document.getElementById("paxGrid");
     const childrenBox = document.getElementById("childrenBox");
@@ -1127,7 +1301,7 @@
     document.getElementById("stateStandby").classList.remove("hidden");
   }
 
-  /* ===== CARI NAMA TAMU (LUPA QR) ===== */
+  /* ===== CARI NAMA TAMU ===== */
   function openSearchModal() {
     isScanningPaused = true;
     document.getElementById("searchQueryInput").value = "";
@@ -1388,6 +1562,7 @@
     }
     closeExitModal();
     await stopCamera();
+    clearKioskBackground();
     localStorage.removeItem(SESSION_KEY);
     session = null;
     document.getElementById("guestScreen").classList.add("hidden");
@@ -1403,6 +1578,7 @@
           if (!session.eventName) session.eventName = session.eventCode;
           if (typeof session.showChildren !== "boolean") session.showChildren = true;
           enterGuestScreen();
+          syncEventConfigFromSheet();
         }
       } catch (_) {
         localStorage.removeItem(SESSION_KEY);
