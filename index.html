@@ -348,15 +348,50 @@
     .panel.warning-panel { border: 2px solid var(--crimson); background: #fffafa; }
     .welcome-label { font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brand); font-weight: 700; margin-bottom: 10px; }
 
-    #reader {
+    /* KAMERA & TOMBOL BALIK KAMERA */
+    .reader-wrap {
+      position: relative;
       width: 100%;
       max-width: 310px;
       margin: 16px auto 14px;
+    }
+    #reader {
+      width: 100%;
       border-radius: 18px;
       overflow: hidden;
       border: 2px solid var(--brand-soft);
       background: #111;
     }
+    .reader-wrap.is-front #reader video {
+      transform: scaleX(-1);
+    }
+    .cam-switch-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(20, 26, 28, 0.68);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: background 0.15s, transform 0.15s;
+    }
+    .cam-switch-btn:hover { background: rgba(49, 122, 139, 0.9); }
+    .cam-switch-btn:active { transform: scale(0.95); }
+    .cam-switch-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .cam-switch-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
     .scan-hint { font-size: 14px; color: var(--muted); }
     .subtle-link { margin-top: 14px; display: inline-block; background: none; border: none; color: #8b989e; font-size: 12px; text-decoration: underline; cursor: pointer; }
 
@@ -588,7 +623,19 @@
     <!-- STATE A: STANDBY -->
     <section id="stateStandby" class="panel">
       <div class="welcome-label">Selamat Datang</div>
-      <div id="reader"></div>
+      <div id="readerWrap" class="reader-wrap">
+        <div id="reader"></div>
+        <button id="switchCamBtn" type="button" class="cam-switch-btn hidden" onclick="switchCamera()" title="Ganti kamera depan / belakang" aria-label="Ganti kamera depan atau belakang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>
+            <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path d="m18 22-3-3 3-3"/>
+            <path d="m6 2 3 3-3 3"/>
+          </svg>
+          <span id="switchCamLabel">Ke Depan</span>
+        </button>
+      </div>
       <p class="scan-hint">Silakan arahkan QR Code undangan Anda ke kamera</p>
       <div id="scanStatus" class="msg-info hidden">Memverifikasi undangan resmi...</div>
       <div id="scanError" class="msg-error hidden"></div>
@@ -828,6 +875,7 @@
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxWjrGm1YMPhnTFDhKfXpEU5kPJ8Xn0rGEqG3_qMS6PkXU14LgbGbDam4nMQzyFbqBr/exec";
 
   const SESSION_KEY = "qrious_active_session_v4";
+  const CAMERA_KEY = "qrious_camera_facing_v1";
 
   let session = null;
   let currentGuest = null;
@@ -836,6 +884,8 @@
   let pax = { adults: 1, children: 0 };
   let onsitePax = { adults: 1, children: 0 };
   let html5Qr = null;
+  let currentFacingMode = localStorage.getItem(CAMERA_KEY) === "user" ? "user" : "environment";
+  let isSwitchingCamera = false;
   let isScanningPaused = false;
   let barcodeBuffer = "";
   let barcodeTimer = null;
@@ -1069,31 +1119,107 @@
       osAdultsLabel.textContent = "Jumlah Tamu";
     }
 
+    updateCameraUI();
     resetToStandby();
-    startCamera();
+    startCamera(currentFacingMode, false);
   }
 
-  async function startCamera() {
-    if (html5Qr) return;
+  function updateCameraUI() {
+    const wrap = document.getElementById("readerWrap");
+    const label = document.getElementById("switchCamLabel");
+    if (wrap) wrap.classList.toggle("is-front", currentFacingMode === "user");
+    if (label) label.textContent = currentFacingMode === "user" ? "Ke Belakang" : "Ke Depan";
+  }
+
+  function detectActiveFacingMode(fallbackMode) {
+    try {
+      const video = document.querySelector("#reader video");
+      const track = video && video.srcObject && video.srcObject.getVideoTracks()[0];
+      const settings = track && typeof track.getSettings === "function" ? track.getSettings() : null;
+      if (settings && (settings.facingMode === "user" || settings.facingMode === "environment")) {
+        return settings.facingMode;
+      }
+    } catch (_) {}
+    return fallbackMode;
+  }
+
+  async function startCamera(requestedMode, isManualSwitch = false) {
+    if (html5Qr) return true;
+    const mode = requestedMode || currentFacingMode;
+    const scanErr = document.getElementById("scanError");
+    const switchBtn = document.getElementById("switchCamBtn");
+    const qrConfig = { fps: 10, qrbox: { width: 220, height: 220 } };
+    const onDecoded = (decodedText) => {
+      if (!isScanningPaused) handleQrScanned(decodedText);
+    };
+
     try {
       html5Qr = new Html5Qrcode("reader");
-      await html5Qr.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        (decodedText) => {
-          if (!isScanningPaused) handleQrScanned(decodedText);
-        }
-      );
+      await html5Qr.start({ facingMode: { exact: mode } }, qrConfig, onDecoded);
+      currentFacingMode = detectActiveFacingMode(mode);
+      localStorage.setItem(CAMERA_KEY, currentFacingMode);
+      updateCameraUI();
+      if (switchBtn) switchBtn.classList.remove("hidden");
+      return true;
     } catch (_) {
-      const scanErr = document.getElementById("scanError");
-      scanErr.textContent = "Kamera tidak tersedia / belum diizinkan. Gunakan Cari Nama, Input On-Site, scanner USB, atau input manual.";
-      scanErr.classList.remove("hidden");
+      try { if (html5Qr) html5Qr.clear(); } catch (__) {}
+      html5Qr = null;
+
+      if (isManualSwitch) return false;
+
+      // Fallback untuk perangkat berkamera tunggal (mis. laptop)
+      try {
+        html5Qr = new Html5Qrcode("reader");
+        await html5Qr.start({ facingMode: mode }, qrConfig, onDecoded);
+        currentFacingMode = detectActiveFacingMode(mode);
+        localStorage.setItem(CAMERA_KEY, currentFacingMode);
+        updateCameraUI();
+        if (switchBtn) switchBtn.classList.remove("hidden");
+        return true;
+      } catch (__) {
+        try { if (html5Qr) html5Qr.clear(); } catch (___) {}
+        html5Qr = null;
+        if (switchBtn) switchBtn.classList.add("hidden");
+        scanErr.textContent = "Kamera tidak tersedia / belum diizinkan. Gunakan Cari Nama, Input On-Site, scanner USB, atau input manual.";
+        scanErr.classList.remove("hidden");
+        return false;
+      }
+    }
+  }
+
+  async function switchCamera() {
+    if (isSwitchingCamera || isScanningPaused) return;
+    const switchBtn = document.getElementById("switchCamBtn");
+    const scanErr = document.getElementById("scanError");
+    const previousMode = currentFacingMode;
+    const targetMode = currentFacingMode === "environment" ? "user" : "environment";
+
+    isSwitchingCamera = true;
+    if (switchBtn) switchBtn.disabled = true;
+    scanErr.classList.add("hidden");
+
+    try {
+      await stopCamera();
+      // Jeda singkat agar iOS/iPadOS Safari melepas kamera lama dengan bersih
+      await new Promise((resolve) => setTimeout(resolve, 150));
+
+      const switched = await startCamera(targetMode, true);
+      if (!switched) {
+        await startCamera(previousMode, false);
+        const targetLabel = targetMode === "user" ? "Kamera depan" : "Kamera belakang";
+        scanErr.textContent = `${targetLabel} tidak tersedia di perangkat ini.`;
+        scanErr.classList.remove("hidden");
+      }
+    } finally {
+      isSwitchingCamera = false;
+      if (switchBtn) switchBtn.disabled = false;
     }
   }
 
   async function stopCamera() {
     if (!html5Qr) return;
-    try { await html5Qr.stop(); await html5Qr.clear(); } catch (_) {}
+    try { await html5Qr.stop(); } catch (_) {}
+    try { await html5Qr.clear(); } catch (_) {}
     html5Qr = null;
   }
 
@@ -1575,6 +1701,7 @@
     }
     closeExitModal();
     await stopCamera();
+    document.getElementById("switchCamBtn").classList.add("hidden");
     clearKioskBackground();
     localStorage.removeItem(SESSION_KEY);
     session = null;
