@@ -709,4 +709,895 @@
   <!-- MODAL INPUT TAMU ON-SITE (WAJIB PIN) -->
   <div id="onsiteModal" class="modal-backdrop hidden">
     <div class="modal-box wide">
-      <h3>Input Tamu On-
+      <h3>Input Tamu On-Site</h3>
+      <p class="modal-sub">Untuk tamu tambahan tanpa QR Code / tanpa Kode Unik. Wajib persetujuan PIN petugas.</p>
+      <form id="onsiteForm">
+        <div class="field">
+          <label for="onsiteNameInput">Nama Tamu</label>
+          <input id="onsiteNameInput" type="text" placeholder="Nama lengkap tamu" required />
+        </div>
+
+        <div class="field">
+          <label for="onsiteTypeSelect">Kategori / Jenis Tamu</label>
+          <select id="onsiteTypeSelect" onchange="toggleOnsiteCustomType()">
+            <option value="Reguler">Reguler</option>
+            <option value="VIP">VIP</option>
+            <option value="VVIP">VVIP</option>
+            <option value="Keluarga">Keluarga</option>
+            <option value="Panitia">Panitia</option>
+            <option value="Media">Media</option>
+            <option value="CUSTOM">Lainnya (Ketik Sendiri)</option>
+          </select>
+        </div>
+
+        <div id="onsiteCustomTypeWrap" class="field hidden">
+          <label for="onsiteCustomTypeInput">Tulis Kategori Tamu</label>
+          <input id="onsiteCustomTypeInput" type="text" placeholder="Contoh: Sponsor / Tamu Khusus" />
+        </div>
+
+        <div id="onsitePaxGrid" class="pax-grid" style="margin-bottom:10px">
+          <div class="pax-box">
+            <div id="onsiteAdultsLabel" class="lbl">Dewasa</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="changeOnsitePax('adults', -1)">−</button>
+              <span id="onsiteAdultsVal" class="step-val">1</span>
+              <button type="button" class="step-btn" onclick="changeOnsitePax('adults', 1)">+</button>
+            </div>
+          </div>
+          <div id="onsiteChildrenBox" class="pax-box">
+            <div class="lbl">Anak-anak</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="changeOnsitePax('children', -1)">−</button>
+              <span id="onsiteChildrenVal" class="step-val">0</span>
+              <button type="button" class="step-btn" onclick="changeOnsitePax('children', 1)">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="total-pax-pill" style="text-align:center;margin-bottom:14px">Total Kehadiran: <strong id="onsiteTotalPaxVal">1 Pax</strong></div>
+
+        <div class="field">
+          <label for="onsiteNoteInput">Catatan (Opsional)</label>
+          <input id="onsiteNoteInput" type="text" placeholder="Contoh: Rekan kerja / pendamping tambahan" />
+        </div>
+
+        <div class="field">
+          <label for="onsitePinInput">PIN Acara (Wajib)</label>
+          <input id="onsitePinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN petugas" required />
+        </div>
+
+        <div id="onsiteError" class="msg-error hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" style="flex:1" onclick="closeOnsiteModal()">Batal</button>
+          <button id="onsiteSubmitBtn" type="submit" class="btn-primary" style="flex:1.4">Simpan Tamu On-Site</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL INPUT MANUAL -->
+  <div id="manualModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Input Kode QR Manual</h3>
+      <div class="field">
+        <label for="manualInput">Tempel teks QR (Qrious,id/...)</label>
+        <input id="manualInput" type="text" placeholder="Qrious,id/KodeAcara-..." />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" style="flex:1" onclick="closeManualModal()">Batal</button>
+        <button class="btn-primary" style="flex:1" onclick="submitManualCode()">Proses</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL IZIN MASUK TAMBAHAN -->
+  <div id="overrideModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Izin Masuk Tambahan</h3>
+      <p class="modal-sub">Masukkan PIN acara jika tamu/anggota keluarga menyusul menggunakan undangan yang sama.</p>
+      <div class="field">
+        <label for="overridePinInput">PIN Acara</label>
+        <input id="overridePinInput" type="password" inputmode="numeric" placeholder="PIN" />
+      </div>
+      <div id="overrideError" class="msg-error hidden"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" style="flex:1" onclick="closeOverrideModal()">Batal</button>
+        <button class="btn-primary" style="flex:1" onclick="confirmOverridePin()">Izinkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KELUAR SESI -->
+  <div id="exitModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Keluar dari Mode Pengunjung</h3>
+      <p class="modal-sub">Masukkan PIN acara untuk mengubah pengaturan atau mengganti acara di perangkat ini.</p>
+      <div class="field">
+        <label for="exitPinInput">PIN Acara</label>
+        <input id="exitPinInput" type="password" inputmode="numeric" placeholder="PIN" />
+      </div>
+      <div id="exitError" class="msg-error hidden"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" style="flex:1" onclick="closeExitModal()">Batal</button>
+        <button class="btn-crimson" style="flex:1" onclick="confirmExitSession()">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // === GANTI DENGAN URL WEB APP APPS SCRIPT ANDA ===
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxWjrGm1YMPhnTFDhKfXpEU5kPJ8Xn0rGEqG3_qMS6PkXU14LgbGbDam4nMQzyFbqBr/exec";
+
+  const SESSION_KEY = "qrious_active_session_v4";
+
+  let session = null;
+  let currentGuest = null;
+  let currentEntryMode = "qr";
+  let isForceOverride = false;
+  let pax = { adults: 1, children: 0 };
+  let onsitePax = { adults: 1, children: 0 };
+  let html5Qr = null;
+  let isScanningPaused = false;
+  let barcodeBuffer = "";
+  let barcodeTimer = null;
+  let successTimer = null;
+  let bgLoadToken = 0;
+
+  function handleLogoError(img) {
+    const step = parseInt(img.dataset.step || "0", 10);
+    if (step === 0) {
+      img.dataset.step = "1";
+      img.src = "./logo-qrious.PNG";
+      return;
+    }
+    if (step === 1) {
+      img.dataset.step = "2";
+      img.src = "./logo-qrious.webp";
+      return;
+    }
+    img.style.display = "none";
+    if (img.nextElementSibling) img.nextElementSibling.style.display = "inline-flex";
+  }
+
+  function normalizeAssetPath(path) {
+    const p = String(path || "").trim();
+    if (!p) return "";
+    if (/^(https?:\/\/|\/|\.\/)/i.test(p)) return p;
+    return "./" + p;
+  }
+
+  function applyKioskBackground(customBg) {
+    const layer = document.getElementById("kioskBgLayer");
+    const token = ++bgLoadToken;
+    const candidates = [];
+
+    const customPath = normalizeAssetPath(customBg);
+    if (customPath) candidates.push(customPath);
+
+    candidates.push(
+      "./bg-kiosk.jpg",
+      "./bg-kiosk.png",
+      "./bg-kiosk.JPG",
+      "./bg-kiosk.PNG",
+      "./bg-kiosk.webp"
+    );
+
+    layer.classList.remove("hidden");
+
+    function tryNext(idx) {
+      if (token !== bgLoadToken) return;
+      if (idx >= candidates.length) {
+        layer.style.backgroundImage = "";
+        layer.classList.remove("loaded");
+        document.body.classList.remove("has-kiosk-bg");
+        return;
+      }
+      const url = candidates[idx];
+      const probe = new Image();
+      probe.onload = () => {
+        if (token !== bgLoadToken) return;
+        layer.style.backgroundImage = `url("${url.replace(/"/g, '\\"')}")`;
+        layer.classList.add("loaded");
+        document.body.classList.add("has-kiosk-bg");
+      };
+      probe.onerror = () => tryNext(idx + 1);
+      probe.src = url;
+    }
+
+    tryNext(0);
+  }
+
+  function clearKioskBackground() {
+    bgLoadToken++;
+    const layer = document.getElementById("kioskBgLayer");
+    layer.classList.remove("loaded");
+    layer.classList.add("hidden");
+    layer.style.backgroundImage = "";
+    document.body.classList.remove("has-kiosk-bg");
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function decodeQriousCode(raw) {
+    const text = (raw || "").trim();
+    const prefixMatch = text.match(/^Qrious,id\//i);
+    if (!prefixMatch) throw new Error("Format QR tidak dikenali sebagai undangan QRious.id.");
+
+    const body = text.slice(prefixMatch[0].length);
+    const dashIdx = body.lastIndexOf("-");
+    if (dashIdx <= 0 || dashIdx === body.length - 1) throw new Error("Format Kode Acara dan Kode Encoding tidak lengkap.");
+
+    const eventCode = body.slice(0, dashIdx).trim();
+    const encoded = body.slice(dashIdx + 1).trim().toUpperCase();
+    if (!/^[0-9A-Z]+$/.test(encoded) || encoded.length % 4 !== 0) throw new Error("Kode encoding tidak valid.");
+
+    let payload = "";
+    for (let i = 0; i < encoded.length; i += 4) {
+      const cp = parseInt(encoded.slice(i, i + 4), 36);
+      if (Number.isNaN(cp) || cp < 0 || cp > 0x10FFFF) throw new Error("Karakter Base36 rusak.");
+      payload += String.fromCodePoint(cp);
+    }
+
+    const pipeIdx = payload.indexOf("|");
+    if (pipeIdx === -1) throw new Error("Struktur jenis tamu dan nama tidak valid.");
+
+    const guestType = payload.slice(0, pipeIdx).trim();
+    const guestName = payload.slice(pipeIdx + 1).trim();
+    if (!guestName) throw new Error("Nama tamu kosong.");
+
+    return { raw: text, eventCode, guestType, guestName, rowIndex: null };
+  }
+
+  async function callApi(payload) {
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  function renderEventHeader() {
+    const eyebrowEl = document.getElementById("displayEyebrow");
+    const eyebrowText = String(session.eventEyebrow || "").trim();
+    if (eyebrowText) {
+      eyebrowEl.textContent = eyebrowText;
+      eyebrowEl.classList.remove("hidden");
+    } else {
+      eyebrowEl.classList.add("hidden");
+    }
+    document.getElementById("displayEventTitle").textContent = session.eventName || session.eventCode;
+  }
+
+  async function syncEventConfigFromSheet() {
+    if (!session) return;
+    try {
+      const result = await callApi({
+        action: "verify",
+        eventCode: session.eventCode,
+        pin: session.pin
+      });
+      if (!result.ok || !session) return;
+
+      const newTitle = result.eventTitle || result.defaultBrideName || result.eventCode;
+      const newEyebrow = result.eventEyebrow || "";
+      const newBg = result.eventBg || "";
+      const bgChanged = newBg !== (session.eventBg || "");
+
+      session.eventName = newTitle;
+      session.eventEyebrow = newEyebrow;
+      session.eventBg = newBg;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
+      renderEventHeader();
+      if (bgChanged) applyKioskBackground(session.eventBg);
+    } catch (_) {}
+  }
+
+  document.getElementById("setupForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("setupSubmitBtn");
+    const errBox = document.getElementById("setupError");
+    errBox.classList.add("hidden");
+
+    const eventCode = document.getElementById("eventCodeInput").value.trim();
+    const pin = document.getElementById("pinInput").value.trim();
+    const deviceLabel = document.getElementById("deviceInput").value.trim() || "Meja Registrasi";
+    const showChildren = document.getElementById("showChildrenToggle").checked;
+
+    btn.disabled = true;
+    btn.textContent = "Memverifikasi acara...";
+
+    try {
+      const result = await callApi({ action: "verify", eventCode, pin });
+      if (!result.ok) throw new Error(result.message || "Verifikasi gagal.");
+
+      session = {
+        eventName: result.eventTitle || result.defaultBrideName || result.eventCode,
+        eventEyebrow: result.eventEyebrow || "",
+        eventBg: result.eventBg || "",
+        eventCode: result.eventCode,
+        pin,
+        deviceLabel,
+        showChildren
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      enterGuestScreen();
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Aktifkan Layar Pengunjung";
+    }
+  });
+
+  function enterGuestScreen() {
+    document.getElementById("setupScreen").classList.add("hidden");
+    document.getElementById("guestScreen").classList.remove("hidden");
+
+    renderEventHeader();
+    applyKioskBackground(session.eventBg);
+
+    const paxGrid = document.getElementById("paxGrid");
+    const childrenBox = document.getElementById("childrenBox");
+    const adultsLabel = document.getElementById("adultsLabel");
+
+    const osPaxGrid = document.getElementById("onsitePaxGrid");
+    const osChildrenBox = document.getElementById("onsiteChildrenBox");
+    const osAdultsLabel = document.getElementById("onsiteAdultsLabel");
+
+    if (session.showChildren) {
+      paxGrid.classList.remove("single");
+      childrenBox.classList.remove("hidden");
+      adultsLabel.textContent = "Dewasa";
+      osPaxGrid.classList.remove("single");
+      osChildrenBox.classList.remove("hidden");
+      osAdultsLabel.textContent = "Dewasa";
+    } else {
+      paxGrid.classList.add("single");
+      childrenBox.classList.add("hidden");
+      adultsLabel.textContent = "Jumlah Tamu";
+      osPaxGrid.classList.add("single");
+      osChildrenBox.classList.add("hidden");
+      osAdultsLabel.textContent = "Jumlah Tamu";
+    }
+
+    resetToStandby();
+    startCamera();
+  }
+
+  async function startCamera() {
+    if (html5Qr) return;
+    try {
+      html5Qr = new Html5Qrcode("reader");
+      await html5Qr.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          if (!isScanningPaused) handleQrScanned(decodedText);
+        }
+      );
+    } catch (_) {
+      const scanErr = document.getElementById("scanError");
+      scanErr.textContent = "Kamera tidak tersedia / belum diizinkan. Gunakan Cari Nama, Input On-Site, scanner USB, atau input manual.";
+      scanErr.classList.remove("hidden");
+    }
+  }
+
+  async function stopCamera() {
+    if (!html5Qr) return;
+    try { await html5Qr.stop(); await html5Qr.clear(); } catch (_) {}
+    html5Qr = null;
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!session || isScanningPaused || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+    if (e.key === "Enter") {
+      if (barcodeBuffer.length > 10) handleQrScanned(barcodeBuffer);
+      barcodeBuffer = "";
+      return;
+    }
+    if (e.key.length === 1) {
+      barcodeBuffer += e.key;
+      clearTimeout(barcodeTimer);
+      barcodeTimer = setTimeout(() => { barcodeBuffer = ""; }, 400);
+    }
+  });
+
+  function hideAllStates() {
+    document.getElementById("stateStandby").classList.add("hidden");
+    document.getElementById("stateUnregistered").classList.add("hidden");
+    document.getElementById("stateDuplicate").classList.add("hidden");
+    document.getElementById("stateGuest").classList.add("hidden");
+    document.getElementById("stateSuccess").classList.add("hidden");
+  }
+
+  async function handleQrScanned(rawText) {
+    const scanErr = document.getElementById("scanError");
+    const scanStatus = document.getElementById("scanStatus");
+    scanErr.classList.add("hidden");
+
+    let decoded;
+    try {
+      decoded = decodeQriousCode(rawText);
+      if (decoded.eventCode !== session.eventCode) {
+        throw new Error(`QR ini milik acara "${decoded.eventCode}", bukan acara ini.`);
+      }
+    } catch (err) {
+      scanErr.textContent = err.message;
+      scanErr.classList.remove("hidden");
+      return;
+    }
+
+    isScanningPaused = true;
+    currentGuest = decoded;
+    currentEntryMode = "qr";
+    isForceOverride = false;
+    scanStatus.classList.remove("hidden");
+
+    try {
+      const checkRes = await callApi({
+        action: "check",
+        eventCode: session.eventCode,
+        pin: session.pin,
+        rawCode: decoded.raw
+      });
+
+      scanStatus.classList.add("hidden");
+      if (!checkRes.ok) throw new Error(checkRes.message || "Gagal memeriksa daftar tamu.");
+
+      if (checkRes.registered === false) {
+        showUnregisteredScreen(checkRes.message);
+        return;
+      }
+
+      if (checkRes.officialGuest) {
+        if (checkRes.officialGuest.guestName) currentGuest.guestName = checkRes.officialGuest.guestName;
+        if (checkRes.officialGuest.guestType) currentGuest.guestType = checkRes.officialGuest.guestType;
+      }
+
+      if (checkRes.alreadyCheckedIn) {
+        showDuplicateScreen(currentGuest, checkRes.previous);
+        return;
+      }
+
+      openGuestPaxScreen(currentGuest, false);
+    } catch (err) {
+      scanStatus.classList.add("hidden");
+      scanErr.textContent = err.message || "Koneksi bermasalah saat cek QR. Coba scan ulang.";
+      scanErr.classList.remove("hidden");
+      isScanningPaused = false;
+      currentGuest = null;
+    }
+  }
+
+  function formatGuestType(guestType) {
+    return String(guestType || "").trim() || "Reguler";
+  }
+
+  function showUnregisteredScreen(msg) {
+    document.getElementById("unregDetails").textContent =
+      msg || "Kode QR ini tidak ditemukan pada daftar undangan resmi acara ini.";
+    hideAllStates();
+    document.getElementById("stateUnregistered").classList.remove("hidden");
+  }
+
+  function showDuplicateScreen(guest, prev) {
+    document.getElementById("dupGuestName").textContent = guest.guestName;
+    const detailText = prev
+      ? `Tamu ini sudah tercatat masuk pada pukul <strong>${escapeHtml(prev.time)}</strong> (${escapeHtml(prev.totalPax)} Pax) melalui <strong>${escapeHtml(prev.device)}</strong>.`
+      : "Tamu ini sudah pernah tercatat masuk sebelumnya.";
+    document.getElementById("dupDetails").innerHTML = detailText;
+    hideAllStates();
+    document.getElementById("stateDuplicate").classList.remove("hidden");
+  }
+
+  function openGuestPaxScreen(guest, overrideMode) {
+    isForceOverride = overrideMode;
+    pax = { adults: 1, children: 0 };
+
+    const label = formatGuestType(guest.guestType);
+    document.getElementById("displayGuestName").textContent = guest.guestName;
+    const badge = document.getElementById("displaySeatType");
+    badge.textContent = label;
+    badge.className = /vip/i.test(label) ? "seat-badge vip" : "seat-badge";
+
+    document.getElementById("overrideBanner").classList.toggle("hidden", !overrideMode);
+    document.getElementById("checkinError").classList.add("hidden");
+    updatePaxUI();
+
+    hideAllStates();
+    document.getElementById("stateGuest").classList.remove("hidden");
+  }
+
+  function changePax(type, delta) {
+    if (!session.showChildren && type === "children") return;
+    pax[type] = Math.max(0, pax[type] + delta);
+    if (pax.adults === 0 && pax.children === 0) pax.adults = 1;
+    updatePaxUI();
+  }
+
+  function updatePaxUI() {
+    document.getElementById("adultsVal").textContent = pax.adults;
+    document.getElementById("childrenVal").textContent = pax.children;
+    document.getElementById("totalPaxVal").textContent = `${pax.adults + pax.children} Pax`;
+  }
+
+  function showSuccessScreen(guestName, guestType, adults, children, extraLabel) {
+    clearTimeout(successTimer);
+    const paxSummary = session.showChildren
+      ? `${adults + children} Pax (${adults} Dewasa, ${children} Anak)`
+      : `${adults} Pax`;
+
+    const suffix = extraLabel ? ` • ${extraLabel}` : "";
+    document.getElementById("successGuestName").textContent = guestName;
+    document.getElementById("successMeta").textContent =
+      `${formatGuestType(guestType)} • ${paxSummary}${suffix}`;
+
+    hideAllStates();
+    document.getElementById("stateSuccess").classList.remove("hidden");
+    successTimer = setTimeout(() => resetToStandby(), 2500);
+  }
+
+  async function submitCheckin() {
+    if (!session || !currentGuest) return;
+    const confirmBtn = document.getElementById("confirmBtn");
+    const errBox = document.getElementById("checkinError");
+
+    errBox.classList.add("hidden");
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "Menyimpan...";
+
+    try {
+      const childrenCount = session.showChildren ? pax.children : 0;
+      const res = await callApi({
+        action: "checkin",
+        eventCode: session.eventCode,
+        pin: session.pin,
+        deviceLabel: session.deviceLabel,
+        guestName: currentGuest.guestName,
+        guestType: currentGuest.guestType,
+        adults: pax.adults,
+        children: childrenCount,
+        rawCode: currentGuest.raw || "",
+        searchRowIndex: currentGuest.rowIndex || null,
+        entryMode: currentEntryMode,
+        forceSave: isForceOverride
+      });
+
+      if (!res.ok) {
+        if (res.unregistered) {
+          showUnregisteredScreen(res.message);
+          return;
+        }
+        if (res.duplicate) {
+          showDuplicateScreen(currentGuest, res.previous);
+          return;
+        }
+        errBox.textContent = res.message || "Gagal menyimpan kehadiran.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      showSuccessScreen(
+        currentGuest.guestName,
+        currentGuest.guestType,
+        pax.adults,
+        childrenCount,
+        currentEntryMode === "search" ? "Cari Nama" : ""
+      );
+    } catch (_) {
+      errBox.textContent = "Koneksi terganggu. Silakan tekan simpan sekali lagi.";
+      errBox.classList.remove("hidden");
+    } finally {
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = "Konfirmasi & Simpan";
+    }
+  }
+
+  function resetToStandby() {
+    clearTimeout(successTimer);
+    currentGuest = null;
+    currentEntryMode = "qr";
+    isForceOverride = false;
+    isScanningPaused = false;
+    document.getElementById("scanStatus").classList.add("hidden");
+    document.getElementById("scanError").classList.add("hidden");
+    hideAllStates();
+    document.getElementById("stateStandby").classList.remove("hidden");
+  }
+
+  /* ===== CARI NAMA TAMU ===== */
+  function openSearchModal() {
+    isScanningPaused = true;
+    document.getElementById("searchQueryInput").value = "";
+    document.getElementById("searchStatus").classList.add("hidden");
+    document.getElementById("searchError").classList.add("hidden");
+    document.getElementById("searchResults").innerHTML = "";
+    document.getElementById("searchModal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("searchQueryInput").focus(), 60);
+  }
+
+  function closeSearchModal() {
+    document.getElementById("searchModal").classList.add("hidden");
+    if (!currentGuest) isScanningPaused = false;
+  }
+
+  document.getElementById("searchForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const q = document.getElementById("searchQueryInput").value.trim();
+    const statusBox = document.getElementById("searchStatus");
+    const errBox = document.getElementById("searchError");
+    const listBox = document.getElementById("searchResults");
+    const btn = document.getElementById("searchSubmitBtn");
+
+    errBox.classList.add("hidden");
+    listBox.innerHTML = "";
+
+    if (q.length < 2) {
+      errBox.textContent = "Ketik minimal 2 huruf nama tamu.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+
+    btn.disabled = true;
+    statusBox.classList.remove("hidden");
+
+    try {
+      const res = await callApi({
+        action: "search",
+        eventCode: session.eventCode,
+        pin: session.pin,
+        query: q
+      });
+
+      statusBox.classList.add("hidden");
+      if (!res.ok) throw new Error(res.message || "Gagal mencari tamu.");
+
+      const items = res.results || [];
+      if (items.length === 0) {
+        listBox.innerHTML = `<div class="search-empty">Nama "${escapeHtml(q)}" tidak ditemukan di daftar undangan resmi. Jika tamu tambahan, gunakan tombol <strong>Input Tamu On-Site</strong>.</div>`;
+        return;
+      }
+
+      items.forEach((item) => {
+        const isDone = item.status === "HADIR";
+        const btnItem = document.createElement("button");
+        btnItem.type = "button";
+        btnItem.className = "search-item";
+
+        const codeInfo = item.shortCode ? `Kode: ${item.shortCode}` : "Tanpa QR (On-Site)";
+        const extra = isDone ? ` • Masuk ${item.time || "-"} (${item.totalPax} Pax)` : "";
+
+        btnItem.innerHTML = `
+          <div class="search-item-main">
+            <span class="search-item-name">${escapeHtml(item.guestName)}</span>
+            <span class="status-pill ${isDone ? "done" : "pending"}">${isDone ? "Sudah Hadir" : "Belum Hadir"}</span>
+          </div>
+          <div class="search-item-meta">${escapeHtml(item.guestType)} • ${escapeHtml(codeInfo)}${escapeHtml(extra)}</div>
+        `;
+        btnItem.addEventListener("click", () => selectSearchedGuest(item));
+        listBox.appendChild(btnItem);
+      });
+
+      if (res.totalMatches > items.length) {
+        const note = document.createElement("div");
+        note.className = "search-note";
+        note.textContent = `Menampilkan ${items.length} dari ${res.totalMatches} hasil. Ketik nama lebih lengkap untuk mempersempit.`;
+        listBox.appendChild(note);
+      }
+    } catch (err) {
+      statusBox.classList.add("hidden");
+      errBox.textContent = err.message || "Koneksi bermasalah saat mencari tamu.";
+      errBox.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function selectSearchedGuest(item) {
+    currentGuest = {
+      raw: item.rawCode || "",
+      rowIndex: item.rowIndex,
+      guestName: item.guestName,
+      guestType: item.guestType
+    };
+    currentEntryMode = "search";
+    document.getElementById("searchModal").classList.add("hidden");
+
+    if (item.status === "HADIR") {
+      showDuplicateScreen(currentGuest, {
+        time: item.time || "-",
+        totalPax: item.totalPax,
+        device: item.device
+      });
+    } else {
+      openGuestPaxScreen(currentGuest, false);
+    }
+  }
+
+  /* ===== INPUT TAMU ON-SITE (TANPA KODE UNIK, WAJIB PIN) ===== */
+  function openOnsiteModal() {
+    isScanningPaused = true;
+    onsitePax = { adults: 1, children: 0 };
+    document.getElementById("onsiteNameInput").value = "";
+    document.getElementById("onsiteTypeSelect").value = "Reguler";
+    document.getElementById("onsiteCustomTypeInput").value = "";
+    document.getElementById("onsiteCustomTypeWrap").classList.add("hidden");
+    document.getElementById("onsiteNoteInput").value = "";
+    document.getElementById("onsitePinInput").value = "";
+    document.getElementById("onsiteError").classList.add("hidden");
+    updateOnsitePaxUI();
+    document.getElementById("onsiteModal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("onsiteNameInput").focus(), 60);
+  }
+
+  function closeOnsiteModal(keepPaused) {
+    document.getElementById("onsiteModal").classList.add("hidden");
+    if (!keepPaused && !currentGuest) isScanningPaused = false;
+  }
+
+  function toggleOnsiteCustomType() {
+    const isCustom = document.getElementById("onsiteTypeSelect").value === "CUSTOM";
+    document.getElementById("onsiteCustomTypeWrap").classList.toggle("hidden", !isCustom);
+  }
+
+  function changeOnsitePax(type, delta) {
+    if (!session.showChildren && type === "children") return;
+    onsitePax[type] = Math.max(0, onsitePax[type] + delta);
+    if (onsitePax.adults === 0 && onsitePax.children === 0) onsitePax.adults = 1;
+    updateOnsitePaxUI();
+  }
+
+  function updateOnsitePaxUI() {
+    document.getElementById("onsiteAdultsVal").textContent = onsitePax.adults;
+    document.getElementById("onsiteChildrenVal").textContent = onsitePax.children;
+    document.getElementById("onsiteTotalPaxVal").textContent = `${onsitePax.adults + onsitePax.children} Pax`;
+  }
+
+  document.getElementById("onsiteForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById("onsiteError");
+    const btn = document.getElementById("onsiteSubmitBtn");
+    errBox.classList.add("hidden");
+
+    const guestName = document.getElementById("onsiteNameInput").value.trim();
+    const typeSelect = document.getElementById("onsiteTypeSelect").value;
+    const guestType = typeSelect === "CUSTOM"
+      ? (document.getElementById("onsiteCustomTypeInput").value.trim() || "Reguler")
+      : typeSelect;
+    const note = document.getElementById("onsiteNoteInput").value.trim();
+    const pin = document.getElementById("onsitePinInput").value.trim();
+    const childrenCount = session.showChildren ? onsitePax.children : 0;
+
+    if (!guestName) {
+      errBox.textContent = "Nama tamu wajib diisi.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+    if (!pin) {
+      errBox.textContent = "PIN petugas wajib diisi untuk tamu on-site.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Menyimpan...";
+
+    try {
+      const res = await callApi({
+        action: "onsite_checkin",
+        eventCode: session.eventCode,
+        pin: pin,
+        deviceLabel: session.deviceLabel,
+        guestName: guestName,
+        guestType: guestType,
+        adults: onsitePax.adults,
+        children: childrenCount,
+        note: note
+      });
+
+      if (!res.ok) {
+        errBox.textContent = res.message || "Gagal menyimpan tamu on-site.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      closeOnsiteModal(true);
+      showSuccessScreen(guestName, guestType, onsitePax.adults, childrenCount, "On-Site");
+    } catch (_) {
+      errBox.textContent = "Koneksi terganggu. Silakan coba simpan sekali lagi.";
+      errBox.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Simpan Tamu On-Site";
+    }
+  });
+
+  /* ===== MODAL MANUAL / OVERRIDE / EXIT ===== */
+  function openManualModal() {
+    isScanningPaused = true;
+    document.getElementById("manualInput").value = "";
+    document.getElementById("manualModal").classList.remove("hidden");
+  }
+  function closeManualModal() {
+    document.getElementById("manualModal").classList.add("hidden");
+    if (!currentGuest) isScanningPaused = false;
+  }
+  function submitManualCode() {
+    const val = document.getElementById("manualInput").value.trim();
+    closeManualModal();
+    if (val) handleQrScanned(val);
+  }
+
+  function openOverrideModal() {
+    document.getElementById("overridePinInput").value = "";
+    document.getElementById("overrideError").classList.add("hidden");
+    document.getElementById("overrideModal").classList.remove("hidden");
+  }
+  function closeOverrideModal() {
+    document.getElementById("overrideModal").classList.add("hidden");
+  }
+  function confirmOverridePin() {
+    const enteredPin = document.getElementById("overridePinInput").value.trim();
+    if (enteredPin !== session.pin) {
+      const box = document.getElementById("overrideError");
+      box.textContent = "PIN salah.";
+      box.classList.remove("hidden");
+      return;
+    }
+    closeOverrideModal();
+    if (currentGuest) openGuestPaxScreen(currentGuest, true);
+  }
+
+  function openExitModal() {
+    document.getElementById("exitPinInput").value = "";
+    document.getElementById("exitError").classList.add("hidden");
+    document.getElementById("exitModal").classList.remove("hidden");
+  }
+  function closeExitModal() {
+    document.getElementById("exitModal").classList.add("hidden");
+  }
+  async function confirmExitSession() {
+    const enteredPin = document.getElementById("exitPinInput").value.trim();
+    if (enteredPin !== session.pin) {
+      const box = document.getElementById("exitError");
+      box.textContent = "PIN salah.";
+      box.classList.remove("hidden");
+      return;
+    }
+    closeExitModal();
+    await stopCamera();
+    clearKioskBackground();
+    localStorage.removeItem(SESSION_KEY);
+    session = null;
+    document.getElementById("guestScreen").classList.add("hidden");
+    document.getElementById("setupScreen").classList.remove("hidden");
+  }
+
+  (function init() {
+    const saved = localStorage.getItem(SESSION_KEY);
+    if (saved) {
+      try {
+        session = JSON.parse(saved);
+        if (session && session.eventCode && session.pin) {
+          if (!session.eventName) session.eventName = session.eventCode;
+          if (typeof session.showChildren !== "boolean") session.showChildren = true;
+          enterGuestScreen();
+          syncEventConfigFromSheet();
+        }
+      } catch (_) {
+        localStorage.removeItem(SESSION_KEY);
+      }
+    }
+  })();
+</script>
+</body>
+</html>
