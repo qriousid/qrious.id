@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QRious.id — Your Digital Gateway to Every Event</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --ink: #1b2427;
+      --muted: #64747a;
+      --brand: #317A8B;
+      --brand-dark: #25606e;
+      --brand-soft: #eaf4f6;
+      --crimson: #902124;
+      --crimson-soft: #fdf2f2;
+      --crimson-border: #f5c6c7;
+      --border: #e3e6e4;
+      --vip-bg: #1b2427;
+      --vip-text: #f3dfb6;
+      --ok: #1f7a5c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(circle at top right, rgba(49, 122, 139, 0.08), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(144, 33, 36, 0.05), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 16px 18px;
+    }
+
+    .serif { font-family: "Cormorant Garamond", Georgia, serif; }
+    .hidden { display: none !important; }
+
+    /* ===== LOGO COMPONENT ===== */
+    .logo-mark-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .logo-img {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .logo-img.sm { height: 28px; }
+    .logo-svg {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .logo-svg.sm { width: 28px; height: 28px; }
+    .logo-wordmark {
+      text-align: left;
+      line-height: 1.1;
+    }
+    .logo-wordmark .name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .logo-wordmark .name span { color: var(--brand); }
+    .logo-wordmark .tag {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+    .logo-wordmark.sm .name { font-size: 15px; }
+    .logo-wordmark.sm .tag { font-size: 10px; }
+
+    /* ===== LAYAR 1: WELCOME & SETUP ===== */
+    .setup-shell {
+      width: 100%;
+      max-width: 500px;
+      margin: auto;
+    }
+    .setup-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(27, 36, 39, 0.07);
+    }
+    .setup-hero {
+      padding: 32px 28px 24px;
+      text-align: center;
+      background: linear-gradient(180deg, #f1f7f8 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-eyebrow {
+      margin-top: 18px;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--brand);
+      font-weight: 700;
+    }
+    .setup-hero h1 {
+      font-size: 32px;
+      line-height: 1.15;
+      margin: 6px 0 10px;
+      color: var(--ink);
+    }
+    .setup-hero p {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .setup-body {
+      padding: 24px 28px 28px;
+    }
+    .section-mini {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-mini::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fbfcfc;
+      font-size: 14.5px;
+      color: var(--ink);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--brand);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(49, 122, 139, 0.12);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 480px) {
+      .field-row { grid-template-columns: 1fr; }
+    }
+
+    .toggles-box {
+      background: #f8fafb;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 10px;
+    }
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .toggle-item small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .toggle-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brand);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-crimson {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--crimson);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .btn-crimson:hover { opacity: 0.92; }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--brand); color: var(--brand); }
+
+    .msg-error {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--crimson);
+      background: var(--crimson-soft);
+      border: 1px solid var(--crimson-border);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .msg-info {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    /* ===== LAYAR 2: MODE PENGUNJUNG (BERSIH) ===== */
+    .kiosk-wrap {
+      width: 100%;
+      max-width: 680px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      padding: 36px 8px 16px;
+    }
+    .corner-lock {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      backdrop-filter: blur(6px);
+      z-index: 20;
+    }
+    .corner-lock:hover { border-color: var(--brand); color: var(--brand); }
+
+    .event-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .event-title {
+      font-size: clamp(34px, 7vw, 54px);
+      font-weight: 600;
+      line-height: 1.12;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+    .divider {
+      width: 64px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--brand), transparent);
+      margin: 0 auto 24px;
+    }
+
+    .panel {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 30px 24px;
+      box-shadow: 0 24px 60px rgba(27, 36, 39, 0.06);
+    }
+    .panel.warning-panel {
+      border: 2px solid var(--crimson);
+      background: #fffafa;
+    }
+    .welcome-label {
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--brand);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    #reader {
+      width: 100%;
+      max-width: 310px;
+      margin: 16px auto 14px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid var(--brand-soft);
+      background: #111;
+    }
+    .scan-hint { font-size: 14px; color: var(--muted); }
+    .subtle-link {
+      margin-top: 16px;
+      display: inline-block;
+      background: none;
+      border: none;
+      color: #8b989e;
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .guest-name {
+      font-size: clamp(30px, 6vw, 46px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+    .seat-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid rgba(49, 122, 139, 0.3);
+      margin-bottom: 24px;
+    }
+    .seat-badge.vip {
+      background: var(--vip-bg);
+      color: var(--vip-text);
+      border-color: var(--brand);
+    }
+
+    .override-note {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--crimson);
+      background: var(--crimson-soft);
+      border: 1px solid var(--crimson-border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .pax-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .pax-grid.single {
+      grid-template-columns: 1fr;
+      max-width: 280px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .pax-box {
+      border: 1px solid var(--border);
+      background: #fafcfb;
+      border-radius: 16px;
+      padding: 14px 12px;
+    }
+    .pax-box .lbl {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .stepper { display: flex; align-items: center; justify-content: center; gap: 18px; }
+    .step-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--brand);
+      cursor: pointer;
+    }
+    .step-btn:active { background: var(--brand-soft); }
+    .step-val { font-size: 24px; font-weight: 700; min-width: 28px; }
+    .total-pax-pill { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+    .total-pax-pill strong { color: var(--ink); }
+    .action-stack { display: flex; flex-direction: column; gap: 10px; }
+
+    .warn-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 2px solid var(--crimson-border);
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      font-weight: 700;
+      margin: 0 auto 14px;
+    }
+    .warn-label {
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .dup-info-box {
+      background: var(--crimson-soft);
+      border: 1px solid var(--crimson-border);
+      color: #6b1518;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 16px 0 22px;
+    }
+
+    .success-check {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      margin: 0 auto 16px;
+      border: 1px solid rgba(49, 122, 139, 0.3);
+    }
+
+    /* ===== FOOTER LOGO QRIOUS.ID ===== */
+    .brand-footer {
+      margin-top: 24px;
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      opacity: 0.88;
+    }
+    .brand-footer .powered {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ===== MODALS ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      text-align: left;
+    }
+    .modal-box h3 { margin-bottom: 12px; font-size: 18px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LAYAR 1: WELCOME & PENGATURAN ACARA ================= -->
+  <main id="setupScreen" class="setup-shell">
+    <div class="setup-card">
+      <div class="setup-hero">
+        <!-- Logo Utama (otomatis pakai logo-qrious.png jika sudah diupload ke GitHub) -->
+        <div class="logo-mark-box">
+          <img class="logo-img" src="./logo-qrious.png" alt="Logo QRious.id" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg class="logo-svg" style="display:none" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="56" height="56" rx="14" fill="#317A8B"/>
+            <rect x="13" y="13" width="14" height="14" rx="3" stroke="#FFFFFF" stroke-width="3"/>
+            <rect x="18" y="18" width="4" height="4" rx="1" fill="#FFFFFF"/>
+            <rect x="13" y="37" width="14" height="14" rx="3" stroke="#FFFFFF" stroke-width="3"/>
+            <rect x="18" y="42" width="4" height="4" rx="1" fill="#FFFFFF"/>
+            <path d="M36 22C36 17.8 39.4 15 43.8 15C48.2 15 51 17.8 51 21.5C51 24.7 48.9 26.5 46.2 28C44.3 29.1 43.5 30.2 43.5 32.5V34" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+            <circle cx="43.5" cy="43" r="3.4" fill="#902124" stroke="#FFFFFF" stroke-width="2"/>
+          </svg>
+          <div class="logo-wordmark">
+            <div class="name">QRious<span>.id</span></div>
+            <div class="tag">Your Digital Gateway to Every Event</div>
+          </div>
+        </div>
+
+        <div class="hero-eyebrow">Selamat Datang</div>
+        <h1 class="serif">Siapkan Gerbang Digital Acara Anda</h1>
+        <p>Terima kasih telah menggunakan <strong>QRious.id</strong>. Lengkapi detail acara di bawah ini untuk mengaktifkan buku tamu QR di perangkat Anda.</p>
+      </div>
+
+      <div class="setup-body">
+        <div class="section-mini">Pengaturan Acara</div>
+
+        <form id="setupForm">
+          <div class="field">
+            <label for="eventTypePreset">Jenis / Tema Acara</label>
+            <select id="eventTypePreset" onchange="applyEventPreset()">
+              <option value="wedding">Pernikahan (The Wedding of)</option>
+              <option value="graduation">Wisuda (Graduation Ceremony)</option>
+              <option value="meeting">Meeting / Seminar (Welcome to)</option>
+              <option value="birthday">Ulang Tahun (Celebrating)</option>
+              <option value="general">Acara Umum (Tanpa Sub-judul)</option>
+              <option value="custom">Kustom (Tulis Sub-judul Sendiri)</option>
+            </select>
+          </div>
+
+          <div class="field" id="eyebrowFieldWrap">
+            <label for="eyebrowInput">Teks Sub-judul Atas (Opsional — kosongkan jika tidak perlu)</label>
+            <input id="eyebrowInput" type="text" value="The Wedding of" placeholder="Contoh: The Wedding of / Welcome to / Graduation" />
+          </div>
+
+          <div class="field">
+            <label for="eventNameInput">Nama Acara (Tampil di Layar)</label>
+            <input id="eventNameInput" type="text" placeholder="Contoh: Jennie & Taehyung / Wisuda 2027 / Annual Meeting" required />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="eventCodeInput">Kode Acara (Sesuai QR)</label>
+              <input id="eventCodeInput" type="text" placeholder="Contoh: Jennie&Taehyung" required />
+            </div>
+            <div class="field">
+              <label for="pinInput">PIN Akses Acara</label>
+              <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN dari CONFIG_ACARA" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="deviceInput">Label Perangkat / Meja (Opsional)</label>
+            <input id="deviceInput" type="text" placeholder="Contoh: Meja Registrasi 1 / Pintu VIP" />
+          </div>
+
+          <div class="toggles-box">
+            <label class="toggle-item">
+              <div>
+                <strong>Tampilkan pilihan Anak-anak (Pax)</strong>
+                <small>Matikan untuk seminar/meeting agar hanya menghitung jumlah tamu</small>
+              </div>
+              <input id="showChildrenToggle" type="checkbox" checked />
+            </label>
+            <label class="toggle-item">
+              <div>
+                <strong>Gunakan awalan "Kursi" pada kategori tamu</strong>
+                <small>Aktif: "Kursi VIP" • Nonaktif: "VIP" / "Panitia" / "Media"</small>
+              </div>
+              <input id="seatPrefixToggle" type="checkbox" checked />
+            </label>
+          </div>
+
+          <button id="setupSubmitBtn" type="submit" class="btn-primary">Aktifkan Layar Pengunjung</button>
+          <div id="setupError" class="msg-error hidden"></div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= LAYAR 2: ANTARMUKA PENGUNJUNG BERSIH ================= -->
+  <main id="guestScreen" class="kiosk-wrap hidden">
+    <button class="corner-lock" title="Pengaturan / Keluar Sesi" onclick="openExitModal()">🔒</button>
+
+    <div id="displayEyebrow" class="event-eyebrow">The Wedding of</div>
+    <h1 id="displayEventTitle" class="event-title serif">-</h1>
+    <div class="divider"></div>
+
+    <!-- STATE A: STANDBY SCANNER -->
+    <section id="stateStandby" class="panel">
+      <div class="welcome-label">Selamat Datang</div>
+      <div id="reader"></div>
+      <p class="scan-hint">Silakan arahkan QR Code undangan Anda ke kamera</p>
+      <div id="scanStatus" class="msg-info hidden">Memeriksa status QR...</div>
+      <div id="scanError" class="msg-error hidden"></div>
+      <button type="button" class="subtle-link" onclick="openManualModal()">Input kode manual</button>
+    </section>
+
+    <!-- STATE B: PERINGATAN QR DUPLIKAT -->
+    <section id="stateDuplicate" class="panel warning-panel hidden">
+      <div class="warn-icon">!</div>
+      <div class="warn-label">QR Sudah Pernah Digunakan</div>
+      <h2 id="dupGuestName" class="guest-name serif">-</h2>
+      <div id="dupDetails" class="dup-info-box">-</div>
+      <div class="action-stack">
+        <button type="button" class="btn-crimson" onclick="resetToStandby()">Kembali Scan Tamu Lain</button>
+      </div>
+      <button type="button" class="subtle-link" onclick="openOverrideModal()">Izinkan masuk tambahan (khusus petugas)</button>
+    </section>
+
+    <!-- STATE C: DETAIL TAMU & PAX -->
+    <section id="stateGuest" class="panel hidden">
+      <div class="welcome-label">Selamat Datang</div>
+      <h2 id="displayGuestName" class="guest-name serif">-</h2>
+      <div id="displaySeatType" class="seat-badge">VIP</div>
+      <div id="overrideBanner" class="override-note hidden">Mode masuk tambahan aktif (disetujui dengan PIN petugas).</div>
+
+      <div id="paxGrid" class="pax-grid">
+        <div class="pax-box">
+          <div id="adultsLabel" class="lbl">Dewasa</div>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="changePax('adults', -1)">−</button>
+            <span id="adultsVal" class="step-val">1</span>
+            <button type="button" class="step-btn" onclick="changePax('adults', 1)">+</button>
+          </div>
+        </div>
+        <div id="childrenBox" class="pax-box">
+          <div class="lbl">Anak-anak</div>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="changePax('children', -1)">−</button>
+            <span id="childrenVal" class="step-val">0</span>
+            <button type="button" class="step-btn" onclick="changePax('children', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="total-pax-pill">Total Kehadiran: <strong id="totalPaxVal">1 Pax</strong></div>
+      <div id="checkinError" class="msg-error hidden" style="margin-bottom:14px"></div>
+
+      <div class="action-stack">
+        <button id="confirmBtn" type="button" class="btn-primary" onclick="submitCheckin()">Konfirmasi & Simpan</button>
+        <button type="button" class="btn-ghost" onclick="resetToStandby()">Batal / Scan Tamu Lain</button>
+      </div>
+    </section>
+
+    <!-- STATE D: SUKSES -->
+    <section id="stateSuccess" class="panel hidden">
+      <div class="success-check">✓</div>
+      <div class="welcome-label">Selamat Datang</div>
+      <h2 id="successGuestName" class="guest-name serif">-</h2>
+      <div id="successMeta" class="total-pax-pill" style="margin-bottom:0">-</div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER LOGO QRIOUS.ID (SELALU DI BAWAH) ================= -->
+  <footer class="brand-footer">
+    <span class="powered">Powered by</span>
+    <div class="logo-mark-box">
+      <img class="logo-img sm" src="./logo-qrious.png" alt="Logo QRious.id" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <svg class="logo-svg sm" style="display:none" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="4" y="4" width="56" height="56" rx="14" fill="#317A8B"/>
+        <rect x="13" y="13" width="14" height="14" rx="3" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="18" y="18" width="4" height="4" rx="1" fill="#FFFFFF"/>
+        <rect x="13" y="37" width="14" height="14" rx="3" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="18" y="42" width="4" height="4" rx="1" fill="#FFFFFF"/>
+        <path d="M36 22C36 17.8 39.4 15 43.8 15C48.2 15 51 17.8 51 21.5C51 24.7 48.9 26.5 46.2 28C44.3 29.1 43.5 30.2 43.5 32.5V34" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+        <circle cx="43.5" cy="43" r="3.4" fill="#902124" stroke="#FFFFFF" stroke-width="2"/>
+      </svg>
+      <div class="logo-wordmark sm">
+        <div class="name">QRious<span>.id</span></div>
+        <div class="tag">Your Digital Gateway to Every Event</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL INPUT MANUAL -->
+  <div id="manualModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Input Kode QR Manual</h3>
+      <div class="field">
+        <label for="manualInput">Tempel teks QR (Qrious,id/...)</label>
+        <input id="manualInput" type="text" placeholder="Qrious,id/KodeAcara-..." />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" style="flex:1" onclick="closeManualModal()">Batal</button>
+        <button class="btn-primary" style="flex:1" onclick="submitManualCode()">Proses</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL IZIN MASUK TAMBAHAN (PIN) -->
+  <div id="overrideModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Izin Masuk Tambahan</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Masukkan PIN acara jika tamu/anggota keluarga menyusul menggunakan QR yang sama.</p>
+      <div class="field">
+        <label for="overridePinInput">PIN Acara</label>
+        <input id="overridePinInput" type="password" inputmode="numeric" placeholder="PIN" />
+      </div>
+      <div id="overrideError" class="msg-error hidden"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" style="flex:1" onclick="closeOverrideModal()">Batal</button>
+        <button class="btn-primary" style="flex:1" onclick="confirmOverridePin()">Izinkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KELUAR SESI (PIN) -->
+  <div id="exitModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Keluar dari Mode Pengunjung</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Masukkan PIN acara untuk mengubah pengaturan atau mengganti acara di perangkat ini.</p>
+      <div class="field">
+        <label for="exitPinInput">PIN Acara</label>
+        <input id="exitPinInput" type="password" inputmode="numeric" placeholder="PIN" />
+      </div>
+      <div id="exitError" class="msg-error hidden"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" style="flex:1" onclick="closeExitModal()">Batal</button>
+        <button class="btn-crimson" style="flex:1" onclick="confirmExitSession()">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // === GANTI DENGAN URL WEB APP APPS SCRIPT ANDA ===
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxWjrGm1YMPhnTFDhKfXpEU5kPJ8Xn0rGEqG3_qMS6PkXU14LgbGbDam4nMQzyFbqBr/exec";
+
+  const SESSION_KEY = "qrious_active_session_v2";
+  const PRESET_MAP = {
+    wedding:    { eyebrow: "The Wedding of",       showChildren: true,  seatPrefix: true  },
+    graduation: { eyebrow: "Graduation Ceremony",  showChildren: false, seatPrefix: true  },
+    meeting:    { eyebrow: "Welcome to",           showChildren: false, seatPrefix: false },
+    birthday:   { eyebrow: "Celebrating",          showChildren: true,  seatPrefix: false },
+    general:    { eyebrow: "",                     showChildren: false, seatPrefix: false },
+    custom:     { eyebrow: "",                     showChildren: true,  seatPrefix: false }
+  };
+
+  let session = null;
+  let currentGuest = null;
+  let isForceOverride = false;
+  let pax = { adults: 1, children: 0 };
+  let html5Qr = null;
+  let isScanningPaused = false;
+  let barcodeBuffer = "";
+  let barcodeTimer = null;
+
+  function applyEventPreset() {
+    const key = document.getElementById("eventTypePreset").value;
+    const cfg = PRESET_MAP[key] || PRESET_MAP.general;
+    document.getElementById("eyebrowInput").value = cfg.eyebrow;
+    document.getElementById("showChildrenToggle").checked = cfg.showChildren;
+    document.getElementById("seatPrefixToggle").checked = cfg.seatPrefix;
+  }
+
+  function decodeQriousCode(raw) {
+    const text = (raw || "").trim();
+    const prefixMatch = text.match(/^Qrious,id\//i);
+    if (!prefixMatch) throw new Error("Format QR tidak dikenali sebagai undangan QRious.id.");
+
+    const body = text.slice(prefixMatch[0].length);
+    const dashIdx = body.lastIndexOf("-");
+    if (dashIdx <= 0 || dashIdx === body.length - 1) throw new Error("Format Kode Acara dan Kode Encoding tidak lengkap.");
+
+    const eventCode = body.slice(0, dashIdx).trim();
+    const encoded = body.slice(dashIdx + 1).trim().toUpperCase();
+    if (!/^[0-9A-Z]+$/.test(encoded) || encoded.length % 4 !== 0) throw new Error("Kode encoding tidak valid.");
+
+    let payload = "";
+    for (let i = 0; i < encoded.length; i += 4) {
+      const cp = parseInt(encoded.slice(i, i + 4), 36);
+      if (Number.isNaN(cp) || cp < 0 || cp > 0x10FFFF) throw new Error("Karakter Base36 rusak.");
+      payload += String.fromCodePoint(cp);
+    }
+
+    const pipeIdx = payload.indexOf("|");
+    if (pipeIdx === -1) throw new Error("Struktur jenis tamu dan nama tidak valid.");
+
+    const guestType = payload.slice(0, pipeIdx).trim();
+    const guestName = payload.slice(pipeIdx + 1).trim();
+    if (!guestName) throw new Error("Nama tamu kosong.");
+
+    return { raw: text, eventCode, guestType, guestName };
+  }
+
+  async function callApi(payload) {
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  document.getElementById("setupForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("setupSubmitBtn");
+    const errBox = document.getElementById("setupError");
+    errBox.classList.add("hidden");
+
+    const eventName = document.getElementById("eventNameInput").value.trim();
+    const eventEyebrow = document.getElementById("eyebrowInput").value.trim();
+    const eventCode = document.getElementById("eventCodeInput").value.trim();
+    const pin = document.getElementById("pinInput").value.trim();
+    const deviceLabel = document.getElementById("deviceInput").value.trim() || "Meja Registrasi";
+    const showChildren = document.getElementById("showChildrenToggle").checked;
+    const seatPrefix = document.getElementById("seatPrefixToggle").checked;
+
+    btn.disabled = true;
+    btn.textContent = "Memverifikasi acara...";
+
+    try {
+      const result = await callApi({ action: "verify", eventCode, pin });
+      if (!result.ok) throw new Error(result.message || "Verifikasi gagal.");
+
+      session = {
+        eventName: eventName || result.defaultBrideName || eventCode,
+        eventEyebrow,
+        eventCode: result.eventCode,
+        pin,
+        deviceLabel,
+        showChildren,
+        seatPrefix
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      enterGuestScreen();
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Aktifkan Layar Pengunjung";
+    }
+  });
+
+  function enterGuestScreen() {
+    document.getElementById("setupScreen").classList.add("hidden");
+    document.getElementById("guestScreen").classList.remove("hidden");
+
+    const eyebrowEl = document.getElementById("displayEyebrow");
+    if (session.eventEyebrow) {
+      eyebrowEl.textContent = session.eventEyebrow;
+      eyebrowEl.classList.remove("hidden");
+    } else {
+      eyebrowEl.classList.add("hidden");
+    }
+
+    document.getElementById("displayEventTitle").textContent = session.eventName;
+
+    // Atur tampilan Pax (Dewasa + Anak vs Jumlah Tamu saja)
+    const paxGrid = document.getElementById("paxGrid");
+    const childrenBox = document.getElementById("childrenBox");
+    const adultsLabel = document.getElementById("adultsLabel");
+
+    if (session.showChildren) {
+      paxGrid.classList.remove("single");
+      childrenBox.classList.remove("hidden");
+      adultsLabel.textContent = "Dewasa";
+    } else {
+      paxGrid.classList.add("single");
+      childrenBox.classList.add("hidden");
+      adultsLabel.textContent = "Jumlah Tamu";
+    }
+
+    resetToStandby();
+    startCamera();
+  }
+
+  async function startCamera() {
+    if (html5Qr) return;
+    try {
+      html5Qr = new Html5Qrcode("reader");
+      await html5Qr.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          if (!isScanningPaused) handleQrScanned(decodedText);
+        }
+      );
+    } catch (_) {
+      const scanErr = document.getElementById("scanError");
+      scanErr.textContent = "Kamera tidak tersedia / belum diizinkan. Gunakan scanner USB atau input manual.";
+      scanErr.classList.remove("hidden");
+    }
+  }
+
+  async function stopCamera() {
+    if (!html5Qr) return;
+    try { await html5Qr.stop(); await html5Qr.clear(); } catch (_) {}
+    html5Qr = null;
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!session || isScanningPaused || e.target.tagName === "INPUT") return;
+    if (e.key === "Enter") {
+      if (barcodeBuffer.length > 10) handleQrScanned(barcodeBuffer);
+      barcodeBuffer = "";
+      return;
+    }
+    if (e.key.length === 1) {
+      barcodeBuffer += e.key;
+      clearTimeout(barcodeTimer);
+      barcodeTimer = setTimeout(() => { barcodeBuffer = ""; }, 400);
+    }
+  });
+
+  async function handleQrScanned(rawText) {
+    const scanErr = document.getElementById("scanError");
+    const scanStatus = document.getElementById("scanStatus");
+    scanErr.classList.add("hidden");
+
+    let decoded;
+    try {
+      decoded = decodeQriousCode(rawText);
+      if (decoded.eventCode !== session.eventCode) {
+        throw new Error(`QR ini milik acara "${decoded.eventCode}", bukan acara ini.`);
+      }
+    } catch (err) {
+      scanErr.textContent = err.message;
+      scanErr.classList.remove("hidden");
+      return;
+    }
+
+    isScanningPaused = true;
+    currentGuest = decoded;
+    isForceOverride = false;
+    scanStatus.classList.remove("hidden");
+
+    try {
+      const checkRes = await callApi({
+        action: "check",
+        eventCode: session.eventCode,
+        pin: session.pin,
+        rawCode: decoded.raw
+      });
+
+      scanStatus.classList.add("hidden");
+      if (!checkRes.ok) throw new Error(checkRes.message || "Gagal memeriksa status QR.");
+
+      if (checkRes.alreadyCheckedIn) {
+        showDuplicateScreen(decoded, checkRes.previous, checkRes.count);
+        return;
+      }
+
+      openGuestPaxScreen(decoded, false);
+    } catch (_) {
+      scanStatus.classList.add("hidden");
+      scanErr.textContent = "Koneksi bermasalah saat cek QR. Coba scan ulang.";
+      scanErr.classList.remove("hidden");
+      isScanningPaused = false;
+      currentGuest = null;
+    }
+  }
+
+  function formatSeatLabel(guestType) {
+    return session && session.seatPrefix ? "Kursi " + guestType : guestType;
+  }
+
+  function showDuplicateScreen(decoded, prev, count) {
+    document.getElementById("dupGuestName").textContent = decoded.guestName;
+    const detailText = prev
+      ? `QR ini sudah tercatat masuk (${count}x), terakhir pada pukul <strong>${prev.time}</strong> (${prev.totalPax} Pax) melalui <strong>${prev.device}</strong>.`
+      : "QR ini sudah pernah tercatat masuk sebelumnya.";
+    document.getElementById("dupDetails").innerHTML = detailText;
+
+    document.getElementById("stateStandby").classList.add("hidden");
+    document.getElementById("stateGuest").classList.add("hidden");
+    document.getElementById("stateSuccess").classList.add("hidden");
+    document.getElementById("stateDuplicate").classList.remove("hidden");
+  }
+
+  function openGuestPaxScreen(decoded, overrideMode) {
+    isForceOverride = overrideMode;
+    pax = { adults: 1, children: 0 };
+
+    document.getElementById("displayGuestName").textContent = decoded.guestName;
+    const badge = document.getElementById("displaySeatType");
+    badge.textContent = formatSeatLabel(decoded.guestType);
+    badge.className = /vip/i.test(decoded.guestType) ? "seat-badge vip" : "seat-badge";
+
+    document.getElementById("overrideBanner").classList.toggle("hidden", !overrideMode);
+    document.getElementById("checkinError").classList.add("hidden");
+    updatePaxUI();
+
+    document.getElementById("stateStandby").classList.add("hidden");
+    document.getElementById("stateDuplicate").classList.add("hidden");
+    document.getElementById("stateSuccess").classList.add("hidden");
+    document.getElementById("stateGuest").classList.remove("hidden");
+  }
+
+  function changePax(type, delta) {
+    if (!session.showChildren && type === "children") return;
+    pax[type] = Math.max(0, pax[type] + delta);
+    if (pax.adults === 0 && pax.children === 0) pax.adults = 1;
+    updatePaxUI();
+  }
+
+  function updatePaxUI() {
+    document.getElementById("adultsVal").textContent = pax.adults;
+    document.getElementById("childrenVal").textContent = pax.children;
+    document.getElementById("totalPaxVal").textContent = `${pax.adults + pax.children} Pax`;
+  }
+
+  async function submitCheckin() {
+    if (!session || !currentGuest) return;
+    const confirmBtn = document.getElementById("confirmBtn");
+    const errBox = document.getElementById("checkinError");
+
+    errBox.classList.add("hidden");
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "Menyimpan...";
+
+    try {
+      const res = await callApi({
+        action: "checkin",
+        eventCode: session.eventCode,
+        pin: session.pin,
+        deviceLabel: session.deviceLabel,
+        guestName: currentGuest.guestName,
+        guestType: currentGuest.guestType,
+        adults: pax.adults,
+        children: session.showChildren ? pax.children : 0,
+        rawCode: currentGuest.raw,
+        forceSave: isForceOverride
+      });
+
+      if (!res.ok) {
+        if (res.duplicate) {
+          showDuplicateScreen(currentGuest, res.previous, res.count || 1);
+          return;
+        }
+        errBox.textContent = res.message || "Gagal menyimpan kehadiran.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const paxSummary = session.showChildren
+        ? `${pax.adults + pax.children} Pax (${pax.adults} Dewasa, ${pax.children} Anak)`
+        : `${pax.adults} Pax`;
+
+      document.getElementById("successGuestName").textContent = currentGuest.guestName;
+      document.getElementById("successMeta").textContent =
+        `${formatSeatLabel(currentGuest.guestType)} • ${paxSummary}`;
+
+      document.getElementById("stateGuest").classList.add("hidden");
+      document.getElementById("stateSuccess").classList.remove("hidden");
+
+      setTimeout(() => resetToStandby(), 2500);
+    } catch (_) {
+      errBox.textContent = "Koneksi terganggu. Silakan tekan simpan sekali lagi.";
+      errBox.classList.remove("hidden");
+    } finally {
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = "Konfirmasi & Simpan";
+    }
+  }
+
+  function resetToStandby() {
+    currentGuest = null;
+    isForceOverride = false;
+    isScanningPaused = false;
+    document.getElementById("stateGuest").classList.add("hidden");
+    document.getElementById("stateSuccess").classList.add("hidden");
+    document.getElementById("stateDuplicate").classList.add("hidden");
+    document.getElementById("scanStatus").classList.add("hidden");
+    document.getElementById("scanError").classList.add("hidden");
+    document.getElementById("stateStandby").classList.remove("hidden");
+  }
+
+  function openManualModal() {
+    isScanningPaused = true;
+    document.getElementById("manualInput").value = "";
+    document.getElementById("manualModal").classList.remove("hidden");
+  }
+  function closeManualModal() {
+    document.getElementById("manualModal").classList.add("hidden");
+    if (!currentGuest) isScanningPaused = false;
+  }
+  function submitManualCode() {
+    const val = document.getElementById("manualInput").value.trim();
+    closeManualModal();
+    if (val) handleQrScanned(val);
+  }
+
+  function openOverrideModal() {
+    document.getElementById("overridePinInput").value = "";
+    document.getElementById("overrideError").classList.add("hidden");
+    document.getElementById("overrideModal").classList.remove("hidden");
+  }
+  function closeOverrideModal() {
+    document.getElementById("overrideModal").classList.add("hidden");
+  }
+  function confirmOverridePin() {
+    const enteredPin = document.getElementById("overridePinInput").value.trim();
+    if (enteredPin !== session.pin) {
+      const box = document.getElementById("overrideError");
+      box.textContent = "PIN salah.";
+      box.classList.remove("hidden");
+      return;
+    }
+    closeOverrideModal();
+    if (currentGuest) openGuestPaxScreen(currentGuest, true);
+  }
+
+  function openExitModal() {
+    document.getElementById("exitPinInput").value = "";
+    document.getElementById("exitError").classList.add("hidden");
+    document.getElementById("exitModal").classList.remove("hidden");
+  }
+  function closeExitModal() {
+    document.getElementById("exitModal").classList.add("hidden");
+  }
+  async function confirmExitSession() {
+    const enteredPin = document.getElementById("exitPinInput").value.trim();
+    if (enteredPin !== session.pin) {
+      const box = document.getElementById("exitError");
+      box.textContent = "PIN salah.";
+      box.classList.remove("hidden");
+      return;
+    }
+    closeExitModal();
+    await stopCamera();
+    localStorage.removeItem(SESSION_KEY);
+    session = null;
+    document.getElementById("guestScreen").classList.add("hidden");
+    document.getElementById("setupScreen").classList.remove("hidden");
+  }
+
+  (function init() {
+    const saved = localStorage.getItem(SESSION_KEY);
+    if (saved) {
+      try {
+        session = JSON.parse(saved);
+        if (session && session.eventCode && session.pin) enterGuestScreen();
+      } catch (_) {
+        localStorage.removeItem(SESSION_KEY);
+      }
+    }
+  })();
+</script>
+</body>
+</html>
